@@ -27,7 +27,7 @@
     </div></header>
     ${window.Store.mode === "demo" ? `<div class="mode-banner"><div class="wrap">Demo mode: accounts and progress are saved on this device only. Connect Firebase in <b>js/config.js</b> so students can sign in from anywhere and you can track every student.</div></div>` : ""}`;
   }
-  const foot = () => `<footer class="foot"><div class="wrap">${esc(CFG.schoolName)} · ${esc(C.spec)} · Lessons follow the Pearson Edexcel student books; archive images via Wikimedia Commons.</div></footer>`;
+  const foot = () => `<footer class="foot"><div class="wrap">${esc(CFG.schoolName)} · ${esc(C.spec)} · Lessons follow the order of the Pearson Edexcel student books. All maps, charts and illustrations are original and built into the app.</div></footer>`;
 
   // ---------------- LOGIN ----------------
   function login(app) {
@@ -191,11 +191,11 @@
       let h = "";
       if (r.feedback || r.mark) h += `<div class="feedback-box"><b>Feedback from your teacher${r.mark ? " · " + esc(r.mark) : ""}</b><p style="margin:6px 0 0">${esc(r.feedback || "")}</p></div>`;
       if (k === "think") h += `<div class="stage-tag">Step 1 · Think</div><h2>${esc(L.hook.title || "Starter")}</h2>
-          <div class="prose">${paras(L.hook.text || "")}</div>${render(L.hook.visual)}
+          <div class="prose">${paras(L.hook.text || "")}</div>${render(L.hook.visual)}${render(L.hook.visual2)}
           ${L.hook.source ? srcHTML(L.hook.source) : ""}
           <div class="act"><h3>Your first answer</h3><p class="how">Before you learn anything new, have a go at the essential question: <b>${esc(L.eq)}</b> Write two or three sentences. You'll come back to this at the end.</p>
           <textarea id="eq1" placeholder="My first thoughts are…">${esc(r.eq1 || "")}</textarea><span class="saved"></span></div>${tn("think")}`;
-      if (k === "learn") h += `<div class="stage-tag">Step 2 · Learn</div><div class="prose">${L.learn.map(s => `<h3>${esc(s.h)}</h3>${paras(s.p)}${s.v ? render(s.v) : ""}${s.src ? srcHTML(s.src) : ""}${s.box ? `<div class="callout ${s.box.tip ? "tip" : ""}"><h4>${esc(s.box.h)}</h4>${paras(s.box.p)}</div>` : ""}`).join("")}</div>
+      if (k === "learn") h += `<div class="stage-tag">Step 2 · Learn</div><div class="prose">${L.learn.map(s => `<h3>${esc(s.h)}</h3>${paras(s.p)}${s.v ? render(s.v) : ""}${s.v2 ? render(s.v2) : ""}${s.src ? srcHTML(s.src) : ""}${s.box ? `<div class="callout ${s.box.tip ? "tip" : ""}"><h4>${esc(s.box.h)}</h4>${paras(s.box.p)}</div>` : ""}`).join("")}</div>
           <label style="display:flex;gap:10px;align-items:center;margin-top:20px;font-weight:600"><input type="checkbox" id="readok" ${r.read ? "checked" : ""} style="width:22px;height:22px"> I have read and understood this section</label>${tn("learn")}`;
       if (k === "do") h += `<div class="stage-tag">Step 3 · Do</div><h2>Your turn</h2>${L.do.map((a, i) => `<div class="act"><h3>${esc(a.title)}</h3><p class="how">${inline(a.how || "")}</p>${a.src ? srcHTML(a.src) : ""}<div data-actbox="${i}"></div></div>`).join("")}${tn("do")}`;
       if (k === "check") h += `<div class="stage-tag">Step 4 · Check</div><h2>Checkpoint</h2><p>Quick questions to check you've got the key ideas. You'll see why each answer is right or wrong.</p><div id="quizbox"></div>${tn("check")}`;

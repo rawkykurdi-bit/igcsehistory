@@ -7,7 +7,7 @@
 
   async function dashboard(app) {
     if (!window.Store.isTeacher()) { location.hash = "#home"; return; }
-    document.body.dataset.book = state.book;
+    document.body.dataset.book = "";
     app.innerHTML = window.Views.topbar([["Teacher dashboard"]]) + `<main>
       <section class="hero" style="padding-bottom:30px"><div class="wrap" style="grid-template-columns:1fr"><div><div class="kicker">Teacher dashboard</div><h1>Class progress</h1>
       <p class="lead">See who has done what, spot the lessons the class found hard, read students' answers and give feedback.</p></div></div></section>
@@ -23,7 +23,7 @@
     const fillBooks = () => { const y = C.years.find(x => x.id === state.year); if (!y.books.includes(state.book)) state.book = y.books[0]; $("#f-book").innerHTML = y.books.map(b => `<option value="${b}" ${b === state.book ? "selected" : ""}>${esc(C.books[b].short)}</option>`).join(""); };
     fillBooks();
     $("#f-year").onchange = e => { state.year = e.target.value; fillBooks(); load(); };
-    $("#f-book").onchange = e => { state.book = e.target.value; document.body.dataset.book = state.book; draw(); };
+    $("#f-book").onchange = e => { state.book = e.target.value; draw(); };
     app.onclick = e => {
       if (e.target.closest("[data-act=reload]")) load();
       if (e.target.closest("[data-act=csv]")) csv();
