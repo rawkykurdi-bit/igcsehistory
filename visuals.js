@@ -9,10 +9,20 @@
 
   // ---- Wikipedia lead images (public domain / freely licensed archive photos) ----
   const wikiCache = {};
+  // Look up a Wikipedia article's lead image. Tries the main Action API first (CORS via origin=*),
+  // then the older REST summary endpoint. Resolves to {src, page} or null.
   function wikiFetch(page) {
-    if (!wikiCache[page]) wikiCache[page] = fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(page))
-      .then(r => r.ok ? r.json() : null).catch(() => null);
-    return wikiCache[page];
+    if (wikiCache[page]) return wikiCache[page];
+    const t = encodeURIComponent(page);
+    const viaAction = () => fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=pageimages&piprop=thumbnail&pithumbsize=960&redirects=1&origin=*&titles=" + t)
+      .then(r => r.ok ? r.json() : null)
+      .then(j => { const pg = j && j.query && j.query.pages && j.query.pages[0]; return pg && pg.thumbnail ? { src: pg.thumbnail.source, page: "https://en.wikipedia.org/wiki/" + t } : null; })
+      .catch(() => null);
+    const viaRest = () => fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + t)
+      .then(r => r.ok ? r.json() : null)
+      .then(j => j && j.thumbnail ? { src: j.thumbnail.source, page: j.content_urls ? j.content_urls.desktop.page : null } : null)
+      .catch(() => null);
+    return (wikiCache[page] = viaAction().then(x => x || viaRest()));
   }
   function hydrateWiki(root) {
     root.querySelectorAll("[data-wiki]:not([data-done])").forEach(el => {
@@ -21,15 +31,12 @@
       const t = setTimeout(() => el.classList.add("nofetch"), 6000);
       wikiFetch(page).then(j => {
         clearTimeout(t);
-        const src = j && (j.thumbnail && j.thumbnail.source);
-        if (!src) return;
-        const big = src.replace(/\/(\d+)px-/, "/800px-");
-        const img = new Image(); img.alt = el.dataset.alt || page.replace(/_/g, " "); img.loading = "lazy";
+        if (!j || !j.src) { const f = el.querySelector(".ph-fallback small"); if (f) f.textContent = "Photo unavailable: open the source link to view it"; return; }
+        const img = new Image(); img.alt = el.dataset.alt || page.replace(/_/g, " "); img.loading = "lazy"; img.referrerPolicy = "no-referrer";
         img.onload = () => { el.innerHTML = ""; el.appendChild(img); };
-        img.onerror = () => { if (img.src !== src) img.src = src; };
-        img.src = big;
+        img.src = j.src;
         const link = el.closest("figure") && el.closest("figure").querySelector(".credit");
-        if (link && j.content_urls) link.href = j.content_urls.desktop.page;
+        if (link && j.page) link.href = j.page;
       });
     });
   }
@@ -49,7 +56,7 @@
     switch (v.t) {
       case "wiki":
         return `<figure class="wiki"><div class="ph" data-wiki="${esc(v.page)}" data-alt="${esc(v.title)}">
-            <div class="ph-fallback">${esc(v.title)}<small>Archive photo loads from Wikipedia on the live site</small></div></div>
+            <div class="ph-fallback">${esc(v.title)}<small>Loading archive photo…</small></div></div>
           <div class="tx"><h4>${esc(v.title)}</h4>${paras(v.caption || "")}
           ${v.ask ? `<p><b>Look closely:</b> ${inline(v.ask)}</p>` : ""}
           <a class="credit small muted" href="https://en.wikipedia.org/wiki/${encodeURIComponent(v.page)}" target="_blank" rel="noopener">Image source and licence: Wikipedia / Wikimedia Commons ↗</a></div></figure>`;
