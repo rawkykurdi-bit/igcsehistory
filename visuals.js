@@ -52,8 +52,9 @@
       <ul class="dlegend">${v.data.map((d, i) => `<li><i style="background:${d[2] || PAL[i % PAL.length]}"></i><b>${esc(d[0])}</b><span>${esc(d[1])}${v.pct ? " (" + Math.round(d[1] / tot * 100) + "%)" : ""}</span></li>`).join("")}</ul></div>${cap(v)}</figure>`;
   }
 
+  const slug = n => String(n).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   function profile(v) {
-    return `<figure class="profile"><div class="pf-side"><span class="pf-mono">${esc(v.mono || initials(v.name))}</span><span class="pf-dates">${esc(v.dates || "")}</span></div>
+    return `<figure class="profile"><div class="pf-side"><span class="pf-mono">${esc(v.mono || initials(v.name))}</span><img class="pf-photo" src="people/${slug(v.name)}.jpg" alt="${esc(v.name)}" loading="lazy" onerror="this.remove()"><span class="pf-dates">${esc(v.dates || "")}</span></div>
       <div class="pf-main"><div class="pf-role">${esc(v.role || "")}</div><h4>${esc(v.name)}</h4>${v.facts ? `<ul>${v.facts.map(f => `<li>${inline(f)}</li>`).join("")}</ul>` : ""}
       ${v.quote ? `<blockquote>${inline(v.quote)}</blockquote>` : ""}${v.verdict ? `<p class="pf-verdict"><b>Why they matter:</b> ${inline(v.verdict)}</p>` : ""}</div></figure>`;
   }
