@@ -13,13 +13,13 @@
   // photo with graceful fallback to gold monogram if img/teacher.jpg isn't there yet
   const photo = cls => `<img class="${cls}" src="${esc(T0.photo || "")}" alt="${esc(T0.name || "")}" onerror="this.remove()">`;
   const avatar = () => `<span class="avatar"><span class="mono">${esc(initials(T0.name))}</span>${photo("")}</span>`;
-  const seal = () => `<span class="seal"><img src="${esc(CFG.crest)}" alt="${esc(CFG.schoolName)} crest"></span>`;
+  const seal = (small) => `<span class="seal"><img src="${esc(small ? (CFG.shield || CFG.crest) : CFG.crest)}" alt="${esc(CFG.schoolName)} crest"></span>`;
   const teacherChip = () => T0.name ? `<div class="teacher-chip">${avatar()}<div><small>${esc(T0.label || "Taught by")}</small><b>${esc(T0.name)}</b></div></div>` : "";
 
   function topbar(crumbs = []) {
     const u = window.Store.user();
     return `<header class="top"><div class="wrap">
-      <a class="brand" href="#home">${seal()}<span class="bt">${esc(CFG.appName)}<small>${esc(CFG.pathway || "")}</small></span></a>
+      <a class="brand" href="#home">${seal(true)}<span class="bt">${esc(CFG.appName)}<small>${esc(CFG.pathway || "")}</small></span></a>
       <nav class="crumbs" aria-label="Breadcrumb">${crumbs.map(([t, h]) => `<span>›</span>${h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`}`).join("")}</nav>
       <span class="sp"></span>
       ${u ? `<div class="who">${window.Store.isTeacher() ? `<a class="btn sm light" href="#teacher">Teacher dashboard</a>` : `<a class="btn sm ghost" href="#progress">My progress</a>`}
@@ -27,7 +27,7 @@
     </div></header>
     ${window.Store.mode === "demo" ? `<div class="mode-banner"><div class="wrap">Demo mode: accounts and progress are saved on this device only. Connect Firebase in <b>js/config.js</b> so students can sign in from anywhere and you can track every student.</div></div>` : ""}`;
   }
-  const foot = () => `<footer class="foot"><div class="wrap">${esc(CFG.schoolName)} · ${esc(C.spec)} · Lessons follow the order of the Pearson Edexcel student books. All maps, charts and illustrations are original and built into the app.</div></footer>`;
+  const foot = () => `<footer class="foot"><div class="wrap">${esc(CFG.schoolName)} · ${esc(C.spec)} · Lessons follow the order of the Pearson Edexcel student books. Maps, charts and illustrations are original; historical photographs are public domain (US government and Library of Congress collections, via Wikimedia Commons).</div></footer>`;
 
   // ---------------- LOGIN ----------------
   function login(app) {

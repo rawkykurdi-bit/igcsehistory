@@ -66,12 +66,14 @@
     return `<figure>${head(v)}<div class="web"><svg viewBox="0 0 800 460" aria-hidden="true">${v.nodes.map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return `<line x1="${cx}" y1="${cy}" x2="${cx + rx * Math.cos(a)}" y2="${cy + ry * Math.sin(a)}" stroke="var(--accent)" stroke-width="3" opacity=".35"/>`; }).join("")}</svg>
       <div class="web-c">${esc(v.center)}</div>${v.nodes.map((nd, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return `<div class="web-n" style="left:${(cx + rx * Math.cos(a)) / 8}%;top:${(cy + ry * Math.sin(a)) / 4.6}%"><b>${esc(nd[0])}</b>${nd[1] ? `<span>${inline(nd[1])}</span>` : ""}</div>`; }).join("")}</div>${cap(v)}</figure>`;
   }
+  const photo = v => `<figure class="scene photo"><img src="${esc(v.src)}" alt="${esc(v.alt || v.title || "")}" loading="lazy">${v.title ? `<div class="scene-t"><b>${esc(v.title)}</b>${v.sub ? `<span>${esc(v.sub)}</span>` : ""}</div>` : ""}</figure><div class="scene-cap">${v.credit ? `<p class="credit">Photo: ${esc(v.credit)} · Public domain</p>` : ""}${cap(v)}</div>`;
   const scene = v => `<figure class="scene">${window.ART.scene(v.art, v.opt)}${v.title ? `<div class="scene-t"><b>${esc(v.title)}</b>${v.sub ? `<span>${esc(v.sub)}</span>` : ""}</div>` : ""}</figure>${(v.caption || v.ask) ? `<div class="scene-cap">${cap(v)}</div>` : ""}`;
 
   function render(v) {
     if (!v) return "";
     switch (v.t) {
       case "scene": return scene(v);
+      case "photo": return photo(v);
       case "map": return window.MAP.placeholder(v);
       case "profile": return `<figure>${profile(v)}${cap(v)}</figure>`;
       case "people": return people(v);

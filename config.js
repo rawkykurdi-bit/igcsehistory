@@ -7,6 +7,7 @@ window.APP_CONFIG = {
   pathway: "Global Studies Pathway",
   tagline: "Where ambition meets opportunity",
   crest: "bis-crest.png",
+  shield: "bis-shield.png",
   qualification: "Pearson Edexcel International GCSE (9–1) · History (Modular) · 4XHI1",
   teacher: { name: "Rawky Kamal", label: "Taught by", photo: "teacher.jpg" },
 
