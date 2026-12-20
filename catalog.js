@@ -33,15 +33,15 @@ window.COURSE = {
     germany: {
       id: "germany", year: "y10", short: "Hitler's Germany",
       title: "Germany: development of dictatorship, 1918–45",
-      spec: "Unit 1 · Depth Study 3", ready: false,
+      spec: "Unit 1 · Depth Study 3", ready: true,
       blurb: "From the Kaiser's abdication to the fall of the Third Reich: how did democracy collapse into dictatorship?",
       examFormat: "depth",
       chapters: [
-        { n: 1, title: "The establishment of the Weimar Republic and its early problems" },
-        { n: 2, title: "The recovery of Germany, 1924–29" },
-        { n: 3, title: "The rise of Hitler and the Nazis to January 1933" },
-        { n: 4, title: "Nazi Germany, 1933–39" },
-        { n: 5, title: "Germany and the occupied territories during the Second World War" }
+        { n: 1, title: "The establishment of the Weimar Republic and its early problems", pages: "2–23" },
+        { n: 2, title: "The recovery of Germany, 1924–29", pages: "24–38" },
+        { n: 3, title: "The rise of Hitler and the Nazis to January 1933", pages: "39–59" },
+        { n: 4, title: "Nazi Germany, 1933–39", pages: "60–92" },
+        { n: 5, title: "Germany and the occupied territories during the Second World War", pages: "93–110" }
       ]
     },
     usa: {

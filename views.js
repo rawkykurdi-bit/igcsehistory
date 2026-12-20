@@ -123,7 +123,7 @@
       <section class="hero"><div class="wrap"><div><div class="kicker">${esc(y.unit)}</div><h1>${esc(y.name)} History</h1><p class="lead">${esc(y.blurb)} Choose a book.</p></div>
       <div class="art">${poster(y.books[0], 600, 300).replace('class="bg"', 'style="width:100%;height:100%"')}</div></div></section>
       <section class="band"><div class="wrap"><div class="grid2">${y.books.map(bid => { const b = C.books[bid], n = bookLessons(bid).length, p = bookPct(bid); return `
-        <a class="pick" href="#book-${bid}" style="--accent:${{ ussr: "#c8281e", germany: "#2f3a48", usa: "#1f4fa8", un: "#0b7fc2" }[bid]};--deep:${{ ussr: "#3b0d0a", germany: "#15191f", usa: "#0c1f45", un: "#06324f" }[bid]}">
+        <a class="pick" href="#book-${bid}" style="--accent:${{ ussr: "#c8281e", germany: "#b8322a", usa: "#1f4fa8", un: "#0b7fc2" }[bid]};--deep:${{ ussr: "#3b0d0a", germany: "#17181c", usa: "#0c1f45", un: "#06324f" }[bid]}">
         <div class="cov">${poster(bid, 600, 340)}<h3>${esc(b.short)}</h3></div>
         <div class="meta"><b>${esc(b.title)}</b><span class="muted small">${esc(b.spec)}</span><span class="muted">${esc(b.blurb)}</span>
         ${b.ready ? `<span class="small">${n} lessons · ${p}% complete</span><div class="bar"><i style="width:${p}%"></i></div>` : `<span class="chip part">Lessons coming soon</span>`}</div></a>`; }).join("")}</div></div></section></main>` + foot();

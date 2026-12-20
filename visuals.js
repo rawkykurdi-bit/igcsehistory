@@ -26,7 +26,7 @@
     const ys = v.series.flatMap(s => s.data.map(d => d[1]));
     const log = v.log, x0 = xs[0], x1 = xs[xs.length - 1];
     const ymin = log ? Math.max(1e-9, Math.min(...ys)) : Math.min(0, Math.min(...ys)), ymax = Math.max(...ys) * (log ? 1 : 1.08);
-    const fx = x => L + (x - x0) / (x1 - x0 || 1) * (W - L - R);
+    const fx = v.cat ? (x => L + xs.indexOf(x) / Math.max(1, xs.length - 1) * (W - L - R)) : (x => L + (x - x0) / (x1 - x0 || 1) * (W - L - R));
     const fy = y => log ? T + (1 - (Math.log10(y) - Math.log10(ymin)) / (Math.log10(ymax) - Math.log10(ymin) || 1)) * (H - T - B) : T + (1 - (y - ymin) / (ymax - ymin || 1)) * (H - T - B);
     const ticks = log ? (() => { const t = []; for (let e = Math.floor(Math.log10(ymin)); e <= Math.ceil(Math.log10(ymax)); e++) t.push(10 ** e); return t.filter(t => t >= ymin / 1.01 && t <= ymax * 1.01); })()
       : Array.from({ length: 5 }, (_, i) => ymin + (ymax - ymin) * i / 4);
