@@ -47,15 +47,15 @@ window.COURSE = {
     usa: {
       id: "usa", year: "y11", short: "The USA",
       title: "The USA, 1918–41",
-      spec: "Unit 2 · Historical Investigation A3", ready: false,
+      spec: "Unit 2 · Historical Investigation A3", ready: true,
       blurb: "Boom, bust and the New Deal: how did America change between the wars?",
       examFormat: "investigation",
       chapters: [
-        { n: 1, title: "The Roaring Twenties" },
-        { n: 2, title: "Increased social tensions in the 1920s" },
-        { n: 3, title: "The USA in Depression, 1929–33" },
-        { n: 4, title: "Roosevelt and the New Deal, 1933–41" },
-        { n: 5, title: "Opposition to the New Deal" }
+        { n: 1, title: "The Roaring Twenties", pages: "2–26" },
+        { n: 2, title: "Increased social tensions in the 1920s", pages: "27–48" },
+        { n: 3, title: "The USA in Depression, 1929–33", pages: "49–70" },
+        { n: 4, title: "Roosevelt and the New Deal, 1933–41", pages: "71–90" },
+        { n: 5, title: "Opposition to the New Deal", pages: "91–110" }
       ]
     },
     un: {
