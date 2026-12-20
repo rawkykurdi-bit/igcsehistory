@@ -61,25 +61,31 @@ Sign in with a teacher email, then click **Teacher dashboard**:
 
 ## 4. Files
 
+All files sit together at the top level of the repository (no folders).
+
 ```
-index.html            the app shell
-css/app.css           all styles (book colours: search "data-book")
-js/config.js          ← your settings (Firebase, teachers, class codes)
-js/store.js           accounts + saving (Firebase or demo mode)
-js/views.js           student screens
-js/teacher.js         teacher dashboard
-js/activities.js      sorts, quizzes, exam practice, etc.
-js/visuals.js         timelines, charts, archive photos
-data/catalog.js       years, books, chapters
-data/ussr/ch1–5.js    USSR lessons, one file per chapter
-data/ussr/tests.js    unit tests + full exam practice
-firestore.rules       database security rules
+index.html                 the app shell
+app.css                    all styles (book colours: search "data-book")
+config.js                  ← your settings (Firebase, teachers, class codes, school details)
+store.js                   accounts + saving (Firebase, or demo mode)
+views.js                   student screens and dashboard
+teacher.js                 teacher dashboard
+activities.js              sorts, quizzes, exam practice, etc.
+visuals.js, art.js, maps.js built-in charts, illustrations and maps (no internet images)
+world-50m.json, us-states.json, d3-*.js, topojson-client.min.js   map data and map drawing
+catalog.js                 years, books, chapters
+ussr-ch1–5.js, ussr-tests.js   Year 10 · USSR
+de-ch1–5.js,   de-tests.js     Year 10 · Germany
+usa-ch1–5.js,  usa-tests.js    Year 11 · USA
+un-ch1–5.js,   un-tests.js     Year 11 · League & UN
+bis-crest.png, teacher.jpg     school crest and teacher photo
+firestore.rules            database security rules
 ```
 
-**Editing a lesson:** open the chapter file (e.g. `data/ussr/ch2.js`). Each lesson is a block with `eq` (essential question), `learn`, `do`, `check`, `exam` and `review`. Change the text, save, and upload. Use `**bold**` for key words.
+**Editing a lesson:** open the chapter file (e.g. `de-ch2.js`). Each lesson is a block with `eq` (essential question), `learn`, `do`, `check`, `exam` and `review`. Change the text, save, and upload. Use `**bold**` for key words.
 
 ## Notes
 
 - Lessons are written in original, student-friendly language and follow the page order of the Pearson student books. They don't reproduce the books' text or scanned images. Book page references are shown on every lesson so students can read alongside.
-- Archive photos load from Wikipedia / Wikimedia Commons (each with a link to its source and licence). Charts and diagrams are drawn by the app.
+- Every map, chart and illustration is drawn by the app itself, so nothing depends on outside websites.
 - Extracts marked *"written for this course"* are practice extracts in the style of the exam, not quotations from real historians.

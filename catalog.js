@@ -61,15 +61,15 @@ window.COURSE = {
     un: {
       id: "un", year: "y11", short: "The League & the UN",
       title: "The changing role of international organisations: the League and the UN, 1919–c2011",
-      spec: "Unit 2 · Breadth Study B5", ready: false,
+      spec: "Unit 2 · Breadth Study B5", ready: true,
       blurb: "Can international organisations keep the peace? A century of hope, failure and change.",
       examFormat: "breadth",
       chapters: [
-        { n: 1, title: "The creation and successes of the League, 1919–29" },
-        { n: 2, title: "The League challenged, 1930–39" },
-        { n: 3, title: "Setting up the United Nations Organisation and its work to 1964" },
-        { n: 4, title: "The UN challenged, 1967–89" },
-        { n: 5, title: "The UN at bay, 1990–2011" }
+        { n: 1, title: "The creation and successes of the League, 1919–29", pages: "2–21" },
+        { n: 2, title: "The League challenged, 1930–39", pages: "22–43" },
+        { n: 3, title: "Setting up the United Nations Organisation and its work to 1964", pages: "44–67" },
+        { n: 4, title: "The UN challenged, 1967–89", pages: "68–87" },
+        { n: 5, title: "The UN at bay, 1990–2011", pages: "88–115" }
       ]
     }
   }
