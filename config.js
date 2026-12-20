@@ -6,9 +6,9 @@ window.APP_CONFIG = {
   appName: "IGCSE History",
   pathway: "Global Studies Pathway",
   tagline: "Where ambition meets opportunity",
-  crest: "img/bis-crest.png",
+  crest: "bis-crest.png",
   qualification: "Pearson Edexcel International GCSE (9–1) · History (Modular) · 4XHI1",
-  teacher: { name: "Rawky Kamal", label: "Taught by", photo: "img/teacher.jpg" },
+  teacher: { name: "Rawky Kamal", label: "Taught by", photo: "teacher.jpg" },
 
   /* 1) FIREBASE (free). Paste the config object from
         Firebase console → Project settings → Your apps → Web app.
