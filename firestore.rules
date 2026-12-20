@@ -1,0 +1,36 @@
+rules_version = '2';
+// Paste this into Firebase console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    // A teacher is anyone whose email is the id of a document in the "teachers" collection.
+    function isTeacher() {
+      return signedIn() && exists(/databases/$(database)/documents/teachers/$(request.auth.token.email));
+    }
+    function touchesFeedback() {
+      return (resource == null && request.resource.data.keys().hasAny(['feedback', 'mark', 'fbAt']))
+          || (resource != null && request.resource.data.diff(resource.data).affectedKeys().hasAny(['feedback', 'mark', 'fbAt']));
+    }
+
+    // Student and teacher profiles
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
+      allow create: if signedIn() && request.auth.uid == uid
+                    && (request.resource.data.role == 'student' || (request.resource.data.role == 'teacher' && isTeacher()));
+      allow update: if signedIn() && request.auth.uid == uid && request.resource.data.role == resource.data.role;
+      allow delete: if isTeacher();
+    }
+
+    // Lesson and test progress: students write their own work; only teachers write feedback
+    match /progress/{uid}/items/{itemId} {
+      allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
+      allow write: if (signedIn() && request.auth.uid == uid && !touchesFeedback()) || isTeacher();
+    }
+
+    // Teacher list: managed only in the Firebase console
+    match /teachers/{email} {
+      allow read, write: if false;
+    }
+  }
+}

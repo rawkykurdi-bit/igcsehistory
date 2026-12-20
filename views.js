@@ -1,0 +1,301 @@
+/* Student-facing views */
+(function () {
+  const { esc, inline, paras, render, hydrateWiki, poster } = window.V;
+  const C = window.COURSE, CFG = window.APP_CONFIG;
+  const $ = (s, r = document) => r.querySelector(s);
+
+  const bookLessons = id => Object.values(window.LESSONS).filter(l => l.book === id).sort((a, b) => a.ch - b.ch || a.n - b.n);
+  const bookTests = id => Object.values(window.TESTS).filter(t => t.book === id).sort((a, b) => (a.ch || 99) - (b.ch || 99));
+  const status = id => { const r = window.Store.item(id); if (r.complete) return "done"; return Object.keys(r).some(k => !["updated", "stage"].includes(k)) ? "part" : ""; };
+  const bookPct = id => { const ls = bookLessons(id); return ls.length ? Math.round(ls.filter(l => status(l.id) === "done").length / ls.length * 100) : 0; };
+  const T0 = CFG.teacher || {};
+  const initials = n => (n || "").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+  // photo with graceful fallback to gold monogram if img/teacher.jpg isn't there yet
+  const photo = cls => `<img class="${cls}" src="${esc(T0.photo || "")}" alt="${esc(T0.name || "")}" onerror="this.remove()">`;
+  const avatar = () => `<span class="avatar"><span class="mono">${esc(initials(T0.name))}</span>${photo("")}</span>`;
+  const seal = () => `<span class="seal"><img src="${esc(CFG.crest)}" alt="${esc(CFG.schoolName)} crest"></span>`;
+  const teacherChip = () => T0.name ? `<div class="teacher-chip">${avatar()}<div><small>${esc(T0.label || "Taught by")}</small><b>${esc(T0.name)}</b></div></div>` : "";
+
+  function topbar(crumbs = []) {
+    const u = window.Store.user();
+    return `<header class="top"><div class="wrap">
+      <a class="brand" href="#home">${seal()}<span class="bt">${esc(CFG.appName)}<small>${esc(CFG.pathway || "")}</small></span></a>
+      <nav class="crumbs" aria-label="Breadcrumb">${crumbs.map(([t, h]) => `<span>›</span>${h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`}`).join("")}</nav>
+      <span class="sp"></span>
+      ${u ? `<div class="who">${window.Store.isTeacher() ? `<a class="btn sm light" href="#teacher">Teacher dashboard</a>` : `<a class="btn sm ghost" href="#progress">My progress</a>`}
+        <span>${esc(u.name.split(" ")[0])}</span><button class="btn sm ghost" data-act="logout">Sign out</button></div>` : ""}
+    </div></header>
+    ${window.Store.mode === "demo" ? `<div class="mode-banner"><div class="wrap">Demo mode: accounts and progress are saved on this device only. Connect Firebase in <b>js/config.js</b> so students can sign in from anywhere and you can track every student.</div></div>` : ""}`;
+  }
+  const foot = () => `<footer class="foot"><div class="wrap">${esc(CFG.schoolName)} · ${esc(C.spec)} · Lessons follow the Pearson Edexcel student books; archive images via Wikimedia Commons.</div></footer>`;
+
+  // ---------------- LOGIN ----------------
+  function login(app) {
+    document.body.dataset.book = "";
+    let tab = "in";
+    const draw = () => {
+      app.innerHTML = `<main class="login2">
+        <div class="idband">
+          <div class="school-line">${seal()}<span class="sl-txt">${esc(CFG.schoolName)}${CFG.tagline ? `<i>${esc(CFG.tagline)}</i>` : ""}</span></div>
+          <div><div class="pathway">${esc(CFG.pathway)}</div>
+            <h1 class="display">IGCSE<br><em>History</em></h1>
+            <p class="lead2">Every lesson from class in one place. Prepare at home, practise for the exam and track your progress.</p>
+            ${teacherChip()}</div>
+          <div class="qual">${esc(CFG.qualification)}</div></div>
+        <div class="login-panel"><div class="tabs" role="tablist">
+            <button role="tab" aria-selected="${tab === "in"}" data-tab="in">Sign in</button>
+            <button role="tab" aria-selected="${tab === "up"}" data-tab="up">Create account</button></div>
+          ${tab === "in" ? `<h2>Welcome back</h2><form id="fin">
+            <label class="f">Email<input id="li-email" type="email" autocomplete="email" required></label>
+            <label class="f">Password<input id="li-pw" type="password" autocomplete="current-password" required></label>
+            <div class="err" id="err"></div><button class="btn" type="submit">Sign in</button>
+            <button class="btn ghost sm" type="button" data-act="reset">Forgot password?</button></form>`
+          : `<h2>Create your account</h2><form id="fup">
+            <label class="f">Full name<input id="su-name" required autocomplete="name"></label>
+            <label class="f">Email<input id="su-email" type="email" required autocomplete="email"></label>
+            <label class="f">Password (6+ characters)<input id="su-pw" type="password" minlength="6" required autocomplete="new-password"></label>
+            <label class="f">Year group<select id="su-year"><option value="y10">Year 10</option><option value="y11">Year 11</option></select></label>
+            <label class="f">Class code (from your teacher)<input id="su-code" autocomplete="off"></label>
+            ${window.Store.mode === "demo" ? `<details class="small"><summary>I'm a teacher</summary><label class="f" style="margin-top:8px">Teacher code<input id="su-tcode" autocomplete="off"></label></details>` : ""}
+            <div class="err" id="err"></div><button class="btn" type="submit">Create account</button></form>`}
+          ${window.Store.mode === "demo" ? `<p class="small muted" style="margin-top:18px;max-width:420px">Demo mode: try it with the class code <b>${esc(CFG.classCodes.y10)}</b>, or the teacher code <b>${esc(CFG.demoTeacherCode)}</b> to see the dashboard.</p>` : ""}
+        </div></main>`;
+    };
+    draw();
+    app.onclick = async e => {
+      const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; draw(); return; }
+      if (e.target.closest("[data-act=reset]")) {
+        const em = $("#li-email").value; if (!em) { $("#err").textContent = "Type your email first, then press Forgot password."; return; }
+        try { await window.Store.resetPassword(em); window.App.toast("Password reset email sent."); } catch (er) { $("#err").textContent = er.message; }
+      }
+    };
+    app.onsubmit = async e => {
+      e.preventDefault(); const err = $("#err"); err.textContent = ""; const btn = e.target.querySelector("[type=submit]"); btn.disabled = true;
+      try {
+        if (e.target.id === "fin") await window.Store.signIn($("#li-email").value, $("#li-pw").value);
+        else await window.Store.signUp({ name: $("#su-name").value, email: $("#su-email").value, password: $("#su-pw").value, year: $("#su-year").value, code: $("#su-code").value, teacherCode: $("#su-tcode") ? $("#su-tcode").value : "" });
+        app.onclick = app.onsubmit = null;
+        location.hash = window.Store.isTeacher() ? "#home" : "#" + window.Store.user().year; window.App.route();
+      } catch (er) { err.textContent = er.message; btn.disabled = false; }
+    };
+  }
+
+  // ---------------- HOME: pick year ----------------
+  function home(app) {
+    document.body.dataset.book = "";
+    const u = window.Store.user(), isT = window.Store.isTeacher();
+    const myYear = C.years.find(y => y.id === u.year) || C.years[0];
+    const myLessons = myYear.books.flatMap(bookLessons);
+    const done = myLessons.filter(l => status(l.id) === "done").length;
+    const next = myLessons.find(l => status(l.id) !== "done");
+    const checks = Object.values(window.Store.cache).filter(v => v.check && v.check.done).map(v => v.check.score / v.check.total);
+    const avg = checks.length ? Math.round(checks.reduce((x, c) => x + c, 0) / checks.length * 100) + "%" : "–";
+    const hour = new Date().getHours(), hi = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    app.innerHTML = topbar() + `<main>
+      <section class="idband dash-hero"><div class="wrap">
+        <div>
+          <div class="school-line" style="margin-bottom:26px">${seal()}<span class="sl-txt">${esc(CFG.schoolName)}${CFG.tagline ? `<i>${esc(CFG.tagline)}</i>` : ""}</span></div>
+          <div class="pathway">${esc(CFG.pathway)}</div>
+          <h1 class="display">IGCSE <em>History</em></h1>
+          ${T0.name ? `<div class="m-only">${teacherChip()}</div>` : ""}
+          <p class="greet">${hi}, ${esc(u.name.split(" ")[0])}. ${isT ? "Your classes, lessons and students' work are all here." : next ? "Pick up where you left off, or choose your class below." : "You've completed every lesson so far: brilliant work."}</p>
+          <div class="dash-actions">
+            ${isT ? `<a class="btn" href="#teacher">Open teacher dashboard</a><a class="btn ghost" href="#y10">Browse lessons</a>`
+              : `${next ? `<a class="btn" href="#${next.id}">${done ? "Continue" : "Start"}: Lesson ${next.ch}.${next.n} →</a>` : ""}<a class="btn ghost" href="#progress">My progress</a>`}
+          </div>
+          ${isT ? "" : `<div class="mini-stats"><div><b>${done}<small style="font-size:18px;opacity:.6">/${myLessons.length}</small></b><span>lessons completed</span></div><div><b>${avg}</b><span>average checkpoint</span></div><div><b>${esc(myYear.name)}</b><span>your class</span></div></div>`}
+          <p class="qual" style="margin-top:26px">${esc(CFG.qualification)}</p>
+        </div>
+        ${T0.name ? `<figure class="portrait-card" style="margin:0"><span class="mono">${esc(initials(T0.name))}</span>${photo("ph")}
+          <span class="seal crest-badge"><img src="${esc(CFG.crest)}" alt=""></span>
+          <figcaption class="plate"><small>${esc(T0.label || "Taught by")}</small><b>${esc(T0.name)}</b></figcaption></figure>` : ""}
+      </div></section>
+      <section class="band"><div class="wrap"><h2>Choose your class</h2><div class="grid2">${C.years.map(y => `
+        <a class="pick" href="#${y.id}"><div class="cov">${poster(y.books[0], 600, 340)}<h3>${esc(y.name)}</h3></div>
+        <div class="meta"><b>${esc(y.unit)}</b><span class="muted">${esc(y.blurb)}</span>
+        ${u.year === y.id && !isT ? `<span class="chip done">Your class</span>` : ""}</div></a>`).join("")}</div></div></section></main>` + foot();
+  }
+
+  // ---------------- YEAR: pick book ----------------
+  function year(app, yid) {
+    const y = C.years.find(x => x.id === yid); document.body.dataset.book = "";
+    app.innerHTML = topbar([[y.name]]) + `<main>
+      <section class="hero"><div class="wrap"><div><div class="kicker">${esc(y.unit)}</div><h1>${esc(y.name)} History</h1><p class="lead">${esc(y.blurb)} Choose a book.</p></div>
+      <div class="art">${poster(y.books[0], 600, 300).replace('class="bg"', 'style="width:100%;height:100%"')}</div></div></section>
+      <section class="band"><div class="wrap"><div class="grid2">${y.books.map(bid => { const b = C.books[bid], n = bookLessons(bid).length, p = bookPct(bid); return `
+        <a class="pick" href="#book-${bid}" style="--accent:${{ ussr: "#c8281e", germany: "#2f3a48", usa: "#1f4fa8", un: "#0b7fc2" }[bid]};--deep:${{ ussr: "#3b0d0a", germany: "#15191f", usa: "#0c1f45", un: "#06324f" }[bid]}">
+        <div class="cov">${poster(bid, 600, 340)}<h3>${esc(b.short)}</h3></div>
+        <div class="meta"><b>${esc(b.title)}</b><span class="muted small">${esc(b.spec)}</span><span class="muted">${esc(b.blurb)}</span>
+        ${b.ready ? `<span class="small">${n} lessons · ${p}% complete</span><div class="bar"><i style="width:${p}%"></i></div>` : `<span class="chip part">Lessons coming soon</span>`}</div></a>`; }).join("")}</div></div></section></main>` + foot();
+  }
+
+  // ---------------- BOOK: chapters + lessons ----------------
+  function book(app, bid) {
+    const b = C.books[bid], y = C.years.find(x => x.id === b.year); document.body.dataset.book = bid;
+    const ls = bookLessons(bid), ts = bookTests(bid), p = bookPct(bid);
+    const next = ls.find(l => status(l.id) !== "done");
+    app.innerHTML = topbar([[y.name, "#" + y.id], [b.short]]) + `<main>
+      <section class="hero"><div class="wrap"><div><div class="kicker">${esc(b.spec)}</div><h1>${esc(b.title)}</h1><p class="lead">${esc(b.blurb)}</p>
+        ${b.ready ? `<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px">${next ? `<a class="btn light" href="#${next.id}">${p ? "Continue" : "Start"}: ${esc(next.title)}</a>` : `<span class="chip done">All lessons complete</span>`}
+        <span>${p}% complete</span></div>` : ""}</div>
+        <div class="art">${poster(bid, 600, 300).replace('class="bg"', 'style="width:100%;height:100%"')}</div></div></section>
+      <section class="band"><div class="wrap">
+      ${!b.ready ? `<div class="callout"><h4>Lessons for this book are being added</h4><p>The chapters below show what you will study. Lessons will appear here in book order.</p></div>` : ""}
+      ${b.chapters.map(ch => { const cl = ls.filter(l => l.ch === ch.n), ct = ts.filter(t => t.ch === ch.n); return `<div class="chap">
+        <div class="chap-head"><span class="num">${ch.n}</span><h2 style="margin:0">${esc(ch.title)}</h2>${ch.pages ? `<span class="muted small">Book pages ${esc(ch.pages)}</span>` : ""}</div>
+        <div class="lessons">${cl.map(l => { const s = status(l.id); return `<a class="lcard" href="#${l.id}"><span class="n">Lesson ${l.ch}.${l.n}${l.pages ? " · pp. " + esc(l.pages) : ""}</span>
+          <div><h4>${esc(l.title)}</h4><div class="eq">${esc(l.eq)}</div></div>
+          <div class="foot"><span>${l.mins || 50} min</span>${s === "done" ? `<span class="chip done">✓ Done</span>` : s === "part" ? `<span class="chip part">In progress</span>` : `<span class="chip">Not started</span>`}</div></a>`; }).join("")}
+          ${ct.map(t => { const r = window.Store.item(t.id); return `<a class="lcard test" href="#${t.id}"><span class="n">Unit test</span><div><h4>${esc(t.title)}</h4><div class="eq">${t.qs.length} quick questions + exam questions</div></div>
+          <div class="foot"><span>${t.mins || 40} min</span>${r.quiz && r.quiz.done ? `<span class="chip done">${r.quiz.score}/${r.quiz.total}</span>` : `<span class="chip">Not taken</span>`}</div></a>`; }).join("")}
+          ${!cl.length && !ct.length ? `<p class="muted">Coming soon.</p>` : ""}</div></div>`; }).join("")}
+      ${ts.filter(t => !t.ch).map(t => `<div class="chap"><div class="chap-head"><span class="num">★</span><h2 style="margin:0">${esc(t.title)}</h2></div>
+        <a class="lcard test" href="#${t.id}" style="max-width:420px"><span class="n">Full exam practice</span><div><h4>${esc(t.title)}</h4><div class="eq">${esc(t.blurb || "")}</div></div><div class="foot"><span>${t.mins} min</span></div></a></div>`).join("")}
+      </div></section></main>` + foot();
+  }
+
+  // ---------------- LESSON ----------------
+  const STAGES = [["think", "Think"], ["learn", "Learn"], ["do", "Do"], ["check", "Check"], ["exam", "Exam practice"], ["review", "In class"]];
+  function lesson(app, id) {
+    const L = window.LESSONS[id], b = C.books[L.book], y = C.years.find(x => x.id === b.year);
+    document.body.dataset.book = L.book;
+    const T = window.Store.isTeacher();
+    const rec = () => window.Store.item(id);
+    let stage = rec().stage || "think";
+    const list = bookLessons(L.book), idx = list.findIndex(l => l.id === id), prev = list[idx - 1], nxt = list[idx + 1];
+    const save = patch => window.Store.save(id, patch);
+    const tn = k => T && L.teacher && L.teacher[k] ? `<div class="teacher-note"><b>Teacher notes</b>${paras(L.teacher[k])}</div>` : "";
+    const stageOk = k => { const r = rec(); return { think: !!r.eq1, learn: !!r.read, do: r.act && Object.values(r.act).some(a => a.done), check: r.check && r.check.done, exam: r.exam && r.exam.done, review: !!r.complete }[k]; };
+
+    app.innerHTML = topbar([[y.name, "#" + y.id], [b.short, "#book-" + b.id], ["Lesson " + L.ch + "." + L.n]]) + `<main>
+      <section class="lesson-hero"><div class="wrap"><div class="kicker">Chapter ${L.ch} · Lesson ${L.ch}.${L.n}${L.pages ? " · Book pages " + esc(L.pages) : ""}</div>
+        <h1>${esc(L.title)}</h1>
+        <div class="eqbox"><div class="lab">Essential question</div><q>${esc(L.eq)}</q></div>
+        <nav class="steps" aria-label="Lesson steps">${STAGES.map(([k, t], i) => `<a href="javascript:void 0" data-stage="${k}"><b>${i + 1}</b>${t}</a>`).join("")}</nav></div></section>
+      <div class="wrap lesson-body"><div id="stagebox"></div>
+        <aside class="side">
+          <div class="box"><h4>By the end of this lesson you will…</h4><ul class="objs">${L.objectives.map(o => `<li>${inline(o)}</li>`).join("")}</ul></div>
+          ${L.terms && L.terms.length ? `<div class="box"><h4>Key terms</h4><dl class="terms">${L.terms.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("")}</dl></div>` : ""}
+          <div class="box"><h4>Teaching mode</h4><button class="btn sm ghost" data-act="present">Present in class</button>
+          ${T ? `<p class="small muted" style="margin-top:8px">You're signed in as a teacher, so teacher notes and answers are shown.</p>` : ""}</div>
+        </aside></div></main>` + foot();
+
+    const box = $("#stagebox");
+    function nav(k) {
+      stage = k; save({ stage: k });
+      app.querySelectorAll("[data-stage]").forEach(a => { a.classList.toggle("on", a.dataset.stage === k); a.classList.toggle("ok", a.dataset.stage !== k && !!stageOk(a.dataset.stage)); if (a.dataset.stage === k) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current"); });
+      const i = STAGES.findIndex(s => s[0] === k);
+      const nextBtn = i < STAGES.length - 1 ? `<button class="btn" data-go="${STAGES[i + 1][0]}">Next: ${STAGES[i + 1][1]} →</button>` : "";
+      const backBtn = i > 0 ? `<button class="btn ghost" data-go="${STAGES[i - 1][0]}">← ${STAGES[i - 1][1]}</button>` : `<span></span>`;
+      const r = rec();
+      let h = "";
+      if (r.feedback || r.mark) h += `<div class="feedback-box"><b>Feedback from your teacher${r.mark ? " · " + esc(r.mark) : ""}</b><p style="margin:6px 0 0">${esc(r.feedback || "")}</p></div>`;
+      if (k === "think") h += `<div class="stage-tag">Step 1 · Think</div><h2>${esc(L.hook.title || "Starter")}</h2>
+          <div class="prose">${paras(L.hook.text || "")}</div>${render(L.hook.visual)}
+          ${L.hook.source ? srcHTML(L.hook.source) : ""}
+          <div class="act"><h3>Your first answer</h3><p class="how">Before you learn anything new, have a go at the essential question: <b>${esc(L.eq)}</b> Write two or three sentences. You'll come back to this at the end.</p>
+          <textarea id="eq1" placeholder="My first thoughts are…">${esc(r.eq1 || "")}</textarea><span class="saved"></span></div>${tn("think")}`;
+      if (k === "learn") h += `<div class="stage-tag">Step 2 · Learn</div><div class="prose">${L.learn.map(s => `<h3>${esc(s.h)}</h3>${paras(s.p)}${s.v ? render(s.v) : ""}${s.src ? srcHTML(s.src) : ""}${s.box ? `<div class="callout ${s.box.tip ? "tip" : ""}"><h4>${esc(s.box.h)}</h4>${paras(s.box.p)}</div>` : ""}`).join("")}</div>
+          <label style="display:flex;gap:10px;align-items:center;margin-top:20px;font-weight:600"><input type="checkbox" id="readok" ${r.read ? "checked" : ""} style="width:22px;height:22px"> I have read and understood this section</label>${tn("learn")}`;
+      if (k === "do") h += `<div class="stage-tag">Step 3 · Do</div><h2>Your turn</h2>${L.do.map((a, i) => `<div class="act"><h3>${esc(a.title)}</h3><p class="how">${inline(a.how || "")}</p>${a.src ? srcHTML(a.src) : ""}<div data-actbox="${i}"></div></div>`).join("")}${tn("do")}`;
+      if (k === "check") h += `<div class="stage-tag">Step 4 · Check</div><h2>Checkpoint</h2><p>Quick questions to check you've got the key ideas. You'll see why each answer is right or wrong.</p><div id="quizbox"></div>${tn("check")}`;
+      if (k === "exam") h += `<div class="stage-tag">Step 5 · Exam practice</div><h2>Mini exam practice</h2><p>A real exam-style question on this lesson. Write your answer, then use the mark scheme to mark it. Your teacher can see it and give feedback.</p><div id="exambox"></div>${tn("exam")}`;
+      if (k === "review") h += `<div class="stage-tag">Step 6 · In class</div><h2>Bring this to class</h2>
+          <div class="callout"><h4>Discussion</h4><ol>${L.review.discuss.map(d => `<li>${inline(d)}</li>`).join("")}</ol></div>
+          ${L.review.task ? `<div class="callout tip"><h4>Class task</h4>${paras(L.review.task)}</div>` : ""}
+          <div class="act"><h3>Back to the essential question</h3><p class="how"><b>${esc(L.eq)}</b></p>
+            ${r.eq1 ? `<p class="small muted">At the start you wrote: “${esc(r.eq1)}”</p>` : ""}
+            <textarea id="eq2" placeholder="Now I think… because…">${esc(r.eq2 || "")}</textarea><span class="saved"></span></div>
+          <div class="act"><h3>Exit ticket</h3><p class="how">How confident do you feel about this lesson?</p>
+            <div class="selfmark" id="conf">${["Lost", "Unsure", "Getting there", "Confident"].map((t, i) => `<button data-c="${i + 1}" class="${r.conf === i + 1 ? "on" : ""}" style="padding:0 12px">${t}</button>`).join("")}</div>
+            <label class="f">A question I want to ask in class (optional)<input id="askq" class="inp" value="${esc(r.ask || "")}"></label></div>
+          ${tn("review")}
+          <div style="margin-top:20px">${r.complete ? `<span class="chip done" style="font-size:15px;padding:8px 14px">✓ Lesson complete</span>` : `<button class="btn" data-act="finish">Finish lesson</button>`}</div>`;
+      h += `<div class="nextrow">${backBtn}${nextBtn || (nxt ? `<a class="btn" href="#${nxt.id}">Next lesson: ${esc(nxt.title)} →</a>` : `<a class="btn" href="#book-${b.id}">Back to the book</a>`)}</div>`;
+      box.innerHTML = h;
+      hydrateWiki(box);
+      if (k === "do") L.do.forEach((a, i) => window.A.activity(box.querySelector(`[data-actbox="${i}"]`), a, (rec().act || {})[i], st => save({ act: { [i]: st } })));
+      if (k === "check") window.A.quiz($("#quizbox"), L.check, rec().check, st => save({ check: st }));
+      if (k === "exam") window.A.exam($("#exambox"), L.exam, rec().exam, st => save({ exam: st }), T);
+      bindText("eq1"); bindText("eq2"); bindText("askq", "ask");
+      const ro = $("#readok"); if (ro) ro.onchange = () => { save({ read: ro.checked }); nav("learn"); };
+      window.scrollTo({ top: Math.min(window.scrollY, $(".lesson-hero").offsetHeight - 60), behavior: "smooth" });
+    }
+    function bindText(fid, key = fid) {
+      const el = $("#" + fid); if (!el) return;
+      const sv = window.A.debounce(() => { save({ [key]: el.value }); const s = el.parentNode.querySelector(".saved"); if (s) { s.textContent = "✓ Saved"; setTimeout(() => s.textContent = "", 1800); } });
+      el.addEventListener("input", sv);
+    }
+    app.onclick = async e => {
+      const s = e.target.closest("[data-stage]"), g = e.target.closest("[data-go]"), c = e.target.closest("[data-c]");
+      if (s) { e.preventDefault(); nav(s.dataset.stage); }
+      if (g) nav(g.dataset.go);
+      if (c) { save({ conf: +c.dataset.c }); app.querySelectorAll("[data-c]").forEach(x => x.classList.toggle("on", x === c)); }
+      if (e.target.closest("[data-act=finish]")) {
+        const r = rec(); const missing = [];
+        if (!(r.check && r.check.done)) missing.push("the Checkpoint quiz");
+        if (!r.conf) missing.push("the exit ticket");
+        if (missing.length) { window.App.toast("Complete " + missing.join(" and ") + " first."); return; }
+        await save({ complete: true, completedAt: Date.now() }); window.App.toast("Lesson complete! Well done."); nav("review");
+      }
+      if (e.target.closest("[data-act=present]")) present(true);
+      if (e.target.closest("[data-act=exitpresent]")) present(false);
+      if (e.target.closest("[data-act=pnext]")) { const i = STAGES.findIndex(x => x[0] === stage); if (i < STAGES.length - 1) nav(STAGES[i + 1][0]); }
+      if (e.target.closest("[data-act=pprev]")) { const i = STAGES.findIndex(x => x[0] === stage); if (i > 0) nav(STAGES[i - 1][0]); }
+    };
+    function present(on) {
+      document.body.classList.toggle("present", on);
+      let bar = $(".present-bar");
+      if (on && !bar) { bar = document.createElement("div"); bar.className = "present-bar"; bar.innerHTML = `<button class="btn ghost" data-act="pprev" style="background:var(--bg)">←</button><button class="btn" data-act="pnext">→</button><button class="btn ghost" data-act="exitpresent" style="background:var(--bg)">Exit</button>`; app.appendChild(bar); try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {} }
+      if (!on) { bar && bar.remove(); try { document.fullscreenElement && document.exitFullscreen(); } catch {} }
+    }
+    document.onkeydown = e => { if (!document.body.classList.contains("present")) return; if (e.key === "ArrowRight") app.querySelector("[data-act=pnext]")?.click(); if (e.key === "ArrowLeft") app.querySelector("[data-act=pprev]")?.click(); if (e.key === "Escape") present(false); };
+    nav(stage);
+  }
+
+  function srcHTML(s) {
+    return `<div class="src ${s.int ? "int" : ""}"><div class="lab"><b>${esc(s.label)}</b><span class="orig">${esc(s.origin)}</span></div><blockquote>${paras(s.text)}</blockquote>${s.q ? `<div class="q">${inline(s.q)}</div>` : ""}</div>`;
+  }
+
+  // ---------------- TEST ----------------
+  function test(app, id) {
+    const t = window.TESTS[id], b = C.books[t.book], y = C.years.find(x => x.id === b.year);
+    document.body.dataset.book = t.book;
+    const T = window.Store.isTeacher(), r = window.Store.item(id), save = p => window.Store.save(id, p);
+    app.innerHTML = topbar([[y.name, "#" + y.id], [b.short, "#book-" + b.id], [t.title]]) + `<main>
+      <section class="lesson-hero" style="padding-bottom:30px"><div class="wrap"><div class="kicker">${t.ch ? "Unit test · Chapter " + t.ch : "Full exam practice"}</div><h1>${esc(t.title)}</h1>
+      <p style="opacity:.85;max-width:60ch">${esc(t.blurb || "Part A: quick-fire questions, marked instantly. Part B: exam questions your teacher will mark.")}</p></div></section>
+      <div class="wrap" style="padding-top:28px;padding-bottom:60px;max-width:900px">
+      ${r.feedback || r.mark ? `<div class="feedback-box"><b>Feedback from your teacher${r.mark ? " · " + esc(r.mark) : ""}</b><p style="margin:6px 0 0">${esc(r.feedback || "")}</p></div>` : ""}
+      ${t.qs.length ? `<h2>Part A · Quick-fire questions</h2><div id="tq"></div>` : ""}
+      <h2 style="margin-top:30px">${t.qs.length ? "Part B · " : ""}Exam questions</h2>${t.exams.map((_, i) => `<div data-tx="${i}"></div>`).join("")}
+      <div class="nextrow"><a class="btn ghost" href="#book-${b.id}">← Back to the book</a><button class="btn" data-act="submit">${r.submitted ? "Submitted ✓ (update)" : "Submit to my teacher"}</button></div></div></main>` + foot();
+    if (t.qs.length) window.A.quiz($("#tq"), t.qs, r.quiz, st => save({ quiz: st }));
+    t.exams.forEach((x, i) => window.A.exam(app.querySelector(`[data-tx="${i}"]`), x, (window.Store.item(id).exams || {})[i], st => save({ exams: { [i]: st } }), T));
+    app.onclick = async e => { if (e.target.closest("[data-act=submit]")) { await save({ submitted: true, submittedAt: Date.now(), complete: true }); window.App.toast("Submitted. Your teacher can now mark it."); e.target.textContent = "Submitted ✓ (update)"; } };
+  }
+
+  // ---------------- MY PROGRESS ----------------
+  function progress(app) {
+    document.body.dataset.book = "";
+    const u = window.Store.user(), y = C.years.find(x => x.id === u.year);
+    const rows = y.books.map(bid => { const b = C.books[bid], ls = bookLessons(bid); return { b, ls, done: ls.filter(l => status(l.id) === "done").length }; });
+    const checks = Object.entries(window.Store.cache).filter(([k, v]) => v.check && v.check.done).map(([, v]) => v.check.score / v.check.total);
+    const avg = checks.length ? Math.round(checks.reduce((a, c) => a + c, 0) / checks.length * 100) : 0;
+    const fb = Object.entries(window.Store.cache).filter(([, v]) => v.feedback);
+    app.innerHTML = topbar([["My progress"]]) + `<main><section class="hero"><div class="wrap"><div><div class="kicker">${esc(y.name)}</div><h1>My progress</h1>
+      <p class="lead">Every lesson you finish, every quiz score and all your teacher's feedback.</p></div><div class="art">${poster("home", 600, 300).replace('class="bg"', 'style="width:100%;height:100%"')}</div></div></section>
+      <section class="band"><div class="wrap">
+      <div class="stats"><div class="stat"><div class="v">${rows.reduce((a, r) => a + r.done, 0)}</div><div class="k">lessons completed</div></div>
+        <div class="stat"><div class="v">${avg}%</div><div class="k">average checkpoint score</div></div>
+        <div class="stat"><div class="v">${fb.length}</div><div class="k">pieces of teacher feedback</div></div></div>
+      ${rows.map(r => `<div class="chap"><div class="chap-head"><h2 style="margin:0">${esc(r.b.short)}</h2><span class="muted">${r.done}/${r.ls.length} lessons</span></div>
+        ${r.ls.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Lesson</th><th>Status</th><th>Checkpoint</th><th>Exam self-mark</th><th>Confidence</th></tr></thead><tbody>
+        ${r.ls.map(l => { const x = window.Store.item(l.id); return `<tr><td><a href="#${l.id}">${l.ch}.${l.n} ${esc(l.title)}</a></td><td>${status(l.id) === "done" ? "✓ Done" : status(l.id) === "part" ? "In progress" : "–"}</td>
+          <td>${x.check && x.check.done ? x.check.score + "/" + x.check.total : "–"}</td><td>${x.exam && x.exam.self != null ? x.exam.self + "/" + x.exam.max : "–"}</td><td>${x.conf ? ["Lost", "Unsure", "Getting there", "Confident"][x.conf - 1] : "–"}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="muted">Lessons coming soon.</p>`}</div>`).join("")}
+      ${fb.length ? `<h2>Teacher feedback</h2>${fb.map(([k, v]) => { const L = window.LESSONS[k] || window.TESTS[k]; return `<div class="feedback-box"><b>${esc(L ? L.title : k)}${v.mark ? " · " + esc(v.mark) : ""}</b><p style="margin:6px 0 0">${esc(v.feedback)}</p></div>`; }).join("")}` : ""}
+      </div></section></main>` + foot();
+  }
+
+  window.Views = { login, home, year, book, lesson, test, progress, topbar, foot, bookLessons, bookTests, status };
+})();
