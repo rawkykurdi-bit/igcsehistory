@@ -92,28 +92,33 @@
     const avg = checks.length ? Math.round(checks.reduce((x, c) => x + c, 0) / checks.length * 100) + "%" : "–";
     const hour = new Date().getHours(), hi = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
     app.innerHTML = topbar() + `<main>
-      <section class="idband dash-hero"><div class="wrap">
-        <div>
-          <div class="school-line" style="margin-bottom:26px">${seal()}<span class="sl-txt">${esc(CFG.schoolName)}${CFG.tagline ? `<i>${esc(CFG.tagline)}</i>` : ""}</span></div>
-          <div class="pathway">${esc(CFG.pathway)}</div>
-          <h1 class="display">IGCSE <em>History</em></h1>
+      <section class="idband dash-hero hx"><div class="wrap">
+        <div class="hx-main">
+          <div class="hx-school">${seal()}<span><b>${esc(CFG.schoolName)}</b>${CFG.tagline ? `<i>${esc(CFG.tagline)}</i>` : ""}</span></div>
+          <div class="hx-eyebrow">${esc(CFG.pathway)}<span></span>Pearson Edexcel 4HI1</div>
+          <h1 class="hx-title">IGCSE <em>History</em></h1>
           ${T0.name ? `<div class="m-only">${teacherChip()}</div>` : ""}
-          <p class="greet">${hi}, ${esc(u.name.split(" ")[0])}. ${isT ? "Your classes, lessons and students' work are all here." : next ? "Pick up where you left off, or choose your class below." : "You've completed every lesson so far: brilliant work."}</p>
-          <div class="dash-actions">
-            ${isT ? `<a class="btn" href="#teacher">Open teacher dashboard</a><a class="btn ghost" href="#y10">Browse lessons</a>`
-              : `${next ? `<a class="btn" href="#${next.id}">${done ? "Continue" : "Start"}: Lesson ${next.ch}.${next.n} →</a>` : ""}<a class="btn ghost" href="#progress">My progress</a>`}
+          <p class="hx-greet">${hi}, ${esc(u.name.split(" ")[0])}. ${isT ? "Your classes, lessons and students' work are all here." : next ? "Pick up where you left off, or choose your class below." : "You've completed every lesson so far: brilliant work."}</p>
+          <div class="hx-actions">
+            ${isT ? `<a class="hbtn" href="#teacher">Open teacher dashboard <span>→</span></a><a class="hbtn ghost" href="#y10">Browse lessons</a>`
+              : `${next ? `<a class="hbtn" href="#${next.id}">${done ? "Continue" : "Start"}: Lesson ${next.ch}.${next.n} <span>→</span></a>` : ""}<a class="hbtn ghost" href="#progress">My progress</a>`}
           </div>
           ${isT ? "" : `<div class="mini-stats"><div><b>${done}<small style="font-size:18px;opacity:.6">/${myLessons.length}</small></b><span>lessons completed</span></div><div><b>${avg}</b><span>average checkpoint</span></div><div><b>${esc(myYear.name)}</b><span>your class</span></div></div>`}
-          <p class="qual" style="margin-top:26px">${esc(CFG.qualification)}</p>
         </div>
-        ${T0.name ? `<figure class="portrait-card" style="margin:0"><span class="mono">${esc(initials(T0.name))}</span>${photo("ph")}
-          <span class="seal crest-badge"><img src="${esc(CFG.crest)}" alt=""></span>
-          <figcaption class="plate"><small>${esc(T0.label || "Taught by")}</small><b>${esc(T0.name)}</b></figcaption></figure>` : ""}
-      </div></section>
-      <section class="band"><div class="wrap"><h2>Choose your class</h2><div class="grid2">${C.years.map(y => `
-        <a class="pick" href="#${y.id}"><div class="cov">${poster(y.books[0], 600, 340)}<h3>${esc(y.name)}</h3></div>
-        <div class="meta"><b>${esc(y.unit)}</b><span class="muted">${esc(y.blurb)}</span>
-        ${u.year === y.id && !isT ? `<span class="chip done">Your class</span>` : ""}</div></a>`).join("")}</div></div></section></main>` + foot();
+        ${T0.name ? `<figure class="hx-portrait"><div class="hx-frame"><span class="mono">${esc(initials(T0.name))}</span>${photo("ph")}</div>
+          <figcaption><small>${esc(T0.label || "Taught by")}</small><b>${esc(T0.name)}</b><span>Department of History</span></figcaption></figure>` : ""}
+      </div>
+      <nav class="hx-books wrap" aria-label="Books">${C.years.flatMap(y => y.books.map(id => { const b = C.books[id]; const m = (b.title.match(/(\d{4})\s*[–-]\s*c?(\d{2,4})/) || []); return `<a href="#book-${esc(id)}"><small>${esc(y.name)}</small><b>${esc(b.short)}</b><span>${m[1] ? esc(m[1] + "–" + m[2]) : ""}</span></a>`; })).join("")}</nav>
+      </section>
+      <section class="band hx-classes"><div class="wrap">
+        <div class="hx-sechead"><span>Courses</span><h2>Choose your class</h2></div>
+        <div class="hx-cgrid">${C.years.map(y => `
+        <a class="hx-class" href="#${y.id}">
+          <div class="hx-ctop"><span class="hx-cyear">${esc(y.name.replace("Year ", ""))}</span><div><small>Year</small><b>${esc(y.unit.split("(")[0].trim())}</b></div>${u.year === y.id && !isT ? `<em>Your class</em>` : ""}</div>
+          <p>${esc(y.blurb)}</p>
+          <ul>${y.books.map(id => { const bk = C.books[id]; const m = (bk.title.match(/(\d{4})\s*[–-]\s*c?(\d{2,4})/) || []); return `<li><b>${esc(bk.short)}</b><span>${m[1] ? esc(m[1] + "–" + m[2]) : ""}</span></li>`; }).join("")}</ul>
+          <span class="hx-cgo">Open ${esc(y.name)} <i>→</i></span>
+        </a>`).join("")}</div></div></section></main>` + foot();
   }
 
   // ---------------- YEAR: pick book ----------------
