@@ -9,6 +9,9 @@
 (function () {
   const CFG = window.APP_CONFIG;
   const FB_VER = "10.12.2";
+  // any class code or guest code for a year is accepted; the code decides the year
+  const codesFor = y => [].concat((CFG.classCodes || {})[y] || [], (CFG.guestCodes || {})[y] || []).map(x => String(x).trim().toUpperCase());
+  const yearForCode = code => { const c = (code || "").trim().toUpperCase(); return c ? ["y10", "y11"].find(y => codesFor(y).includes(c)) : null; };
   const isTeacherEmail = e => CFG.teacherEmails.map(x => x.toLowerCase()).includes((e || "").toLowerCase());
 
   // ---------- safe local storage ----------
@@ -38,8 +41,7 @@
       email = email.trim().toLowerCase();
       if (Object.values(users).some(u => u.email === email)) throw new Error("An account with this email already exists on this device. Sign in instead.");
       const role = (teacherCode && teacherCode === CFG.demoTeacherCode) || isTeacherEmail(email) ? "teacher" : "student";
-      if (role === "student" && code.trim().toUpperCase() !== (CFG.classCodes[year] || "").toUpperCase())
-        throw new Error("That class code doesn't match " + (year === "y10" ? "Year 10" : "Year 11") + ". Ask your teacher for the code.");
+      if (role === "student") { const cy = yearForCode(code); if (!cy) throw new Error("That class code isn't right. Check it and try again."); year = cy; }
       const uid = "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       users[uid] = { uid, name: name.trim(), email, year, role, created: Date.now(), pw: await sha(email + "|" + password) };
       jset("hx_users", users); ls.set("hx_session", uid); this.user = users[uid]; return this.user;
@@ -91,8 +93,7 @@
     current() { return this.user; },
     async signUp({ name, email, password, year, code }) {
       const teacher = isTeacherEmail(email);
-      if (!teacher && code.trim().toUpperCase() !== (CFG.classCodes[year] || "").toUpperCase())
-        throw new Error("That class code doesn't match " + (year === "y10" ? "Year 10" : "Year 11") + ". Ask your teacher for the code.");
+      if (!teacher) { const cy = yearForCode(code); if (!cy) throw new Error("That class code isn't right. Check it and try again."); year = cy; }
       const cred = await this.A.createUserWithEmailAndPassword(this.auth, email.trim(), password).catch(e => { throw new Error(nice(e)); });
       const { doc, setDoc } = this.F;
       const prof = { name: name.trim(), email: email.trim().toLowerCase(), year, role: teacher ? "teacher" : "student", created: Date.now() };

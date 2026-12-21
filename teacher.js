@@ -54,7 +54,7 @@
   function draw() {
     const d = state.data; if (!d) return;
     const cs = cols(), b = C.books[state.book];
-    if (!d.length) { $("#dash").innerHTML = `<div class="callout"><h4>No students yet</h4><p>Students appear here once they create an account with the ${esc(state.year === "y10" ? "Year 10" : "Year 11")} class code <b>${esc(window.APP_CONFIG.classCodes[state.year])}</b>.${window.Store.mode === "demo" ? " In demo mode you only see accounts made on this device." : ""}</p></div>`; return; }
+    if (!d.length) { $("#dash").innerHTML = `<div class="callout"><h4>No students yet</h4><p>Students appear here once they create an account with the ${esc(state.year === "y10" ? "Year 10" : "Year 11")} class code <b>${esc([].concat(window.APP_CONFIG.classCodes[state.year])[0])}</b>.${window.Store.mode === "demo" ? " In demo mode you only see accounts made on this device." : ""}</p></div>`; return; }
     if (!cs.length) { $("#dash").innerHTML = `<div class="callout"><h4>${esc(b.short)}: lessons coming soon</h4><p>Pick another book to see progress.</p></div>`; return; }
     const lessonCols = cs.filter(c => c.kind === "lesson");
     const doneCount = r => lessonCols.filter(c => r.items[c.id] && r.items[c.id].complete).length;

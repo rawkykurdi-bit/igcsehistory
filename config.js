@@ -32,7 +32,10 @@ window.APP_CONFIG = {
 
   /* 3) CLASS CODES — students need the code for their year group
         to create an account. Change these each year. */
-  classCodes: { y10: "Y10-HISTORY", y11: "Y11-HISTORY" },
+  classCodes: {
+    y10: ["Y10-HISTORY", "BIS-HX10-K7Q"],
+    y11: ["Y11-HISTORY", "BIS-HX11-M4R"]
+  },
 
   /* GUEST CODES — let someone try the app with just a code, no account.
      Their work is saved on their own device only and does not appear

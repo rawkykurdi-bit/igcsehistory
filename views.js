@@ -67,7 +67,7 @@
             <label class="f">Class code (from your teacher)<input id="su-code" autocomplete="off"></label>
             ${window.Store.mode === "demo" ? `<details class="small"><summary>I'm a teacher</summary><label class="f" style="margin-top:8px">Teacher code<input id="su-tcode" autocomplete="off"></label></details>` : ""}
             <div class="err" id="err"></div><button class="btn" type="submit">Create account</button></form>`}
-          ${window.Store.mode === "demo" ? `<p class="small muted" style="margin-top:18px;max-width:420px">Demo mode: try it with the class code <b>${esc(CFG.classCodes.y10)}</b>, or the teacher code <b>${esc(CFG.demoTeacherCode)}</b> to see the dashboard.</p>` : ""}
+          ${window.Store.mode === "demo" ? `<p class="small muted" style="margin-top:18px;max-width:420px">Demo mode: try it with the class code <b>${esc([].concat(CFG.classCodes.y10)[0])}</b>, or the teacher code <b>${esc(CFG.demoTeacherCode)}</b> to see the dashboard.</p>` : ""}
         </div></main>`;
     };
     draw();
