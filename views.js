@@ -36,13 +36,16 @@
     let tab = "in";
     const draw = () => {
       app.innerHTML = `<main class="login2">
-        <div class="idband">
-          <div class="school-line">${seal()}<span class="sl-txt">${esc(CFG.schoolName)}${CFG.tagline ? `<i>${esc(CFG.tagline)}</i>` : ""}</span></div>
-          <div><div class="pathway">${esc(CFG.pathway)}</div>
-            <h1 class="display">IGCSE<br><em>History</em></h1>
-            <p class="lead2">Every lesson from class in one place. Prepare at home, practise for the exam and track your progress.</p>
-            ${teacherChip()}</div>
-          <div class="qual">${esc(CFG.qualification)}</div></div>
+        <div class="lx">
+          <div class="lx-top">${seal()}<span><b>${esc(CFG.schoolName)}</b>${CFG.tagline ? `<i>${esc(CFG.tagline)}</i>` : ""}</span></div>
+          <div class="lx-mid">
+            <div class="lx-eyebrow">${esc(CFG.pathway)}<span></span>Pearson Edexcel 4HI1</div>
+            <h1 class="lx-title">IGCSE <em>History</em></h1>
+            <p class="lx-lead">Every lesson from class in one place. Prepare at home, practise for the exam and track your progress.</p>
+            <ol class="lx-toc">${C.years.flatMap(y => y.books).map((id, i) => { const bk = C.books[id]; const m = (bk.title.match(/(\d{4})\s*[–-]\s*c?(\d{2,4})/) || []); return `<li><i>${["I","II","III","IV"][i] || i + 1}</i><b>${esc(bk.short)}</b><span></span><em>${m[1] ? esc(m[1] + "–" + m[2]) : ""}</em></li>`; }).join("")}</ol>
+          </div>
+          <div class="lx-foot"><span>Department of History${T0.name ? ` · ${esc(T0.name)}` : ""}</span><span>${esc(CFG.qualification)}</span></div>
+        </div>
         <div class="login-panel"><div class="tabs" role="tablist">
             <button role="tab" aria-selected="${tab === "in"}" data-tab="in">Sign in</button>
             <button role="tab" aria-selected="${tab === "up"}" data-tab="up">Create account</button>
