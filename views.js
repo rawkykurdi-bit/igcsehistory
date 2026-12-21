@@ -25,6 +25,7 @@
       ${u ? `<div class="who">${window.Store.isTeacher() ? `<a class="btn sm light" href="#teacher">Teacher dashboard</a>` : `<a class="btn sm ghost" href="#progress">My progress</a>`}
         <span>${esc(u.name.split(" ")[0])}</span><button class="btn sm ghost" data-act="logout">Sign out</button></div>` : ""}
     </div></header>
+    ${window.Store.mode === "guest" ? `<div class="mode-banner"><div class="wrap">Guest mode: your work is saved on this device only. Sign out to leave guest mode.</div></div>` : ""}
     ${window.Store.mode === "demo" ? `<div class="mode-banner"><div class="wrap">Demo mode: accounts and progress are saved on this device only. Connect Firebase in <b>js/config.js</b> so students can sign in from anywhere and you can track every student.</div></div>` : ""}`;
   }
   const foot = () => `<footer class="foot"><div class="wrap">${esc(CFG.schoolName)} · ${esc(C.spec)} · Lessons follow the order of the Pearson Edexcel student books. Maps, charts and illustrations are original; historical photographs are public domain (US government and Library of Congress collections, via Wikimedia Commons).</div></footer>`;
@@ -44,12 +45,17 @@
           <div class="qual">${esc(CFG.qualification)}</div></div>
         <div class="login-panel"><div class="tabs" role="tablist">
             <button role="tab" aria-selected="${tab === "in"}" data-tab="in">Sign in</button>
-            <button role="tab" aria-selected="${tab === "up"}" data-tab="up">Create account</button></div>
+            <button role="tab" aria-selected="${tab === "up"}" data-tab="up">Create account</button>
+            ${CFG.guestCodes ? `<button role="tab" aria-selected="${tab === "gu"}" data-tab="gu">Guest code</button>` : ""}</div>
           ${tab === "in" ? `<h2>Welcome back</h2><form id="fin">
             <label class="f">Email<input id="li-email" type="email" autocomplete="email" required></label>
             <label class="f">Password<input id="li-pw" type="password" autocomplete="current-password" required></label>
             <div class="err" id="err"></div><button class="btn" type="submit">Sign in</button>
             <button class="btn ghost sm" type="button" data-act="reset">Forgot password?</button></form>`
+          : tab === "gu" ? `<h2>Enter with a code</h2><form id="fgu">
+            <p class="muted" style="margin-top:0">No account needed. Your work is saved on this device only.</p>
+            <label class="f">Guest code<input id="gu-code" required autocomplete="off" autocapitalize="characters"></label>
+            <div class="err" id="err"></div><button class="btn" type="submit">Enter</button></form>`
           : `<h2>Create your account</h2><form id="fup">
             <label class="f">Full name<input id="su-name" required autocomplete="name"></label>
             <label class="f">Email<input id="su-email" type="email" required autocomplete="email"></label>
@@ -73,6 +79,7 @@
       e.preventDefault(); const err = $("#err"); err.textContent = ""; const btn = e.target.querySelector("[type=submit]"); btn.disabled = true;
       try {
         if (e.target.id === "fin") await window.Store.signIn($("#li-email").value, $("#li-pw").value);
+        else if (e.target.id === "fgu") await window.Store.guestIn($("#gu-code").value);
         else await window.Store.signUp({ name: $("#su-name").value, email: $("#su-email").value, password: $("#su-pw").value, year: $("#su-year").value, code: $("#su-code").value, teacherCode: $("#su-tcode") ? $("#su-tcode").value : "" });
         app.onclick = app.onsubmit = null;
         location.hash = window.Store.isTeacher() ? "#home" : "#" + window.Store.user().year; window.App.route();

@@ -137,10 +137,25 @@
     return (e && e.message) || "Something went wrong. Please try again.";
   }
 
+  // ---------- GUEST backend (code only, no account; saved on this device) ----------
+  const guest = {
+    mode: "guest", user: null,
+    async init() { this.user = jget("hx_guest", null); },
+    current() { return this.user; },
+    async signOut() { ls.del("hx_guest"); this.user = null; },
+    async getItems() { return jget("hx_p_guest_" + this.user.year, {}); },
+    async saveItem(id, patch) {
+      const k = "hx_p_guest_" + this.user.year, all = jget(k, {});
+      all[id] = Object.assign({}, all[id], patch, { updated: Date.now() }); jset(k, all); return all[id];
+    },
+    async listStudents() { return []; }, async saveFeedback() {}
+  };
+
   // ---------- public Store ----------
   const Store = {
     backend: null, cache: {}, // cache of current user's items
     async init() {
+      if (ls.get("hx_guest")) { this.backend = guest; await guest.init(); if (guest.current()) { await this.refresh(); return; } }
       const useCloud = !!(CFG.firebase && CFG.firebase.apiKey);
       this.backend = useCloud ? cloud : demo;
       try { await this.backend.init(); }
@@ -153,7 +168,18 @@
     async refresh() { try { this.cache = await this.backend.getItems(); } catch (e) { console.warn(e); this.cache = {}; } },
     async signUp(d) { const u = await this.backend.signUp(d); this.cache = {}; return u; },
     async signIn(e, p) { const u = await this.backend.signIn(e, p); await this.refresh(); return u; },
-    async signOut() { await this.backend.signOut(); this.cache = {}; },
+    async signOut() {
+      const wasGuest = this.backend === guest;
+      await this.backend.signOut(); this.cache = {};
+      if (wasGuest) { const useCloud = !!(CFG.firebase && CFG.firebase.apiKey); this.backend = useCloud ? cloud : demo; try { await this.backend.init(); } catch (e) { this.backend = demo; await demo.init(); } }
+    },
+    async guestIn(code) {
+      const c = (code || "").trim().toUpperCase(), codes = CFG.guestCodes || {};
+      const year = Object.keys(codes).find(y => (codes[y] || "").toUpperCase() === c);
+      if (!c || !year) throw new Error("That guest code isn't right. Check it and try again.");
+      const u = { uid: "guest-" + year, name: "Guest", year, role: "student", guest: true };
+      jset("hx_guest", u); this.backend = guest; guest.user = u; await this.refresh(); return u;
+    },
     resetPassword(e) { return this.backend.resetPassword(e); },
     item(id) { return this.cache[id] || {}; },
     async save(id, patch) {

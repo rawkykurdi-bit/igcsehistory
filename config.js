@@ -34,6 +34,11 @@ window.APP_CONFIG = {
         to create an account. Change these each year. */
   classCodes: { y10: "Y10-HISTORY", y11: "Y11-HISTORY" },
 
+  /* GUEST CODES — let someone try the app with just a code, no account.
+     Their work is saved on their own device only and does not appear
+     in your dashboard. Change or delete these to stop guest access. */
+  guestCodes: { y10: "GUEST-Y10", y11: "GUEST-Y11" },
+
   /* Demo mode only: code that turns a demo account into a teacher. */
   demoTeacherCode: "TEACHER-DEMO"
 };

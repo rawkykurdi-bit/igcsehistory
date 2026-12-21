@@ -581,3 +581,4 @@ body.present .scene-t b{font-size:34px}
 @media(max-width:860px){.hx-flip{display:none}}
 @media(prefers-reduced-motion:reduce){.hx-flip-in{transition:none}}
 .teacher-chip.plain{padding:10px 18px}
+.tabs{max-width:460px}.tabs button{white-space:nowrap;padding:0 12px;font-size:14.5px}
