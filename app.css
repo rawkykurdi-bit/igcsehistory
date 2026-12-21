@@ -449,3 +449,17 @@ body.present .scene-t b{font-size:34px}
 .pf-side{position:relative;overflow:hidden}
 .pf-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .pf-photo+.pf-dates,.pf-side:has(.pf-photo) .pf-dates{position:relative;z-index:1;background:rgba(0,0,0,.6);color:#fff;padding:2px 8px;border-radius:8px;margin-top:auto}
+
+/* Deep content: Do Now, source work, weak answers, knowledge organisers */
+.act.donow{border-left:5px solid var(--accent);background:var(--paper)}
+.srcq{margin:14px 0}
+.weak{background:var(--warn-soft);border-left:4px solid var(--warn);padding:12px 16px;border-radius:10px;margin:10px 0 14px}
+.weak .lab{font:700 12px var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--warn);margin-bottom:4px}
+.lcard.ko{border-style:dashed}
+.ko-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.ko-grid .box h3,.box>h3{margin-top:0}
+.kdates{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}
+.kdates dt{font-weight:800;color:var(--accent);white-space:nowrap}
+.kdates dd{margin:0}
+.light-ghost{color:#fff;border-color:rgba(255,255,255,.5)}
+@media print{.top,.foot,.nextrow,.mode-banner,textarea,.wc,.saved{display:none!important}.lesson-hero{background:none!important;color:#000!important}.box{break-inside:avoid}}

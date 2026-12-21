@@ -4,6 +4,27 @@ window.LESSONS = {};
 window.TESTS = {};
 window.addLessons = function (list) { list.forEach(l => { window.LESSONS[l.id] = l; }); };
 window.addTests = function (list) { list.forEach(t => { window.TESTS[t.id] = t; }); };
+/* Deeper content added on top of the core lessons: extra Learn sections, source work, weak-answer tasks, a second exam question */
+window.DEEP = {};
+window.deepen = function (o) { Object.keys(o).forEach(k => { window.DEEP[k] = Object.assign(window.DEEP[k] || {}, o[k]); }); };
+window.CHAPTERS = {};
+window.chapter = function (book, n, o) { window.CHAPTERS[book + "-" + n] = Object.assign({ book, n }, o); };
+window.applyDeep = function () {
+  Object.keys(window.DEEP).forEach(id => {
+    const L = window.LESSONS[id], d = window.DEEP[id]; if (!L || L._deep) return; L._deep = true;
+    (d.more || []).forEach(s => {
+      let i = -1;
+      if (s.after) i = L.learn.findIndex(x => x.h && x.h.toLowerCase().includes(s.after.toLowerCase()));
+      if (s.before) { const j = L.learn.findIndex(x => x.h && x.h.toLowerCase().includes(s.before.toLowerCase())); if (j >= 0) i = j - 1; }
+      if (i >= 0) L.learn.splice(i + 1, 0, s); else L.learn.push(s);
+    });
+    if (d.terms) L.terms = (L.terms || []).concat(d.terms);
+    if (d.check) L.check = L.check.concat(d.check);
+    if (d.sources) L.do = d.sources.map(s => Object.assign({ t: "source" }, s)).concat(L.do);
+    if (d.improve) L.do = L.do.concat([Object.assign({ t: "improve" }, d.improve)]);
+    if (d.exam2) L.exam2 = d.exam2;
+  });
+};
 
 window.COURSE = {
   spec: "Pearson Edexcel International GCSE in History (Modular) · 4XHI1",

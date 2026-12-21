@@ -137,7 +137,7 @@
     app.innerHTML = topbar([[y.name, "#" + y.id], [b.short]]) + `<main>
       <section class="hero"><div class="wrap"><div><div class="kicker">${esc(b.spec)}</div><h1>${esc(b.title)}</h1><p class="lead">${esc(b.blurb)}</p>
         ${b.ready ? `<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px">${next ? `<a class="btn light" href="#${next.id}">${p ? "Continue" : "Start"}: ${esc(next.title)}</a>` : `<span class="chip done">All lessons complete</span>`}
-        <span>${p}% complete</span></div>` : ""}</div>
+        <span>${p}% complete</span>${Object.keys(window.CHAPTERS).some(k => k.startsWith(bid + "-")) ? `<a class="btn sm ghost light-ghost" href="#rev-${bid}">Revision: timeline, people & key terms</a>` : ""}</div>` : ""}</div>
         <div class="art">${poster(bid, 600, 300).replace('class="bg"', 'style="width:100%;height:100%"')}</div></div></section>
       <section class="band"><div class="wrap">
       ${!b.ready ? `<div class="callout"><h4>Lessons for this book are being added</h4><p>The chapters below show what you will study. Lessons will appear here in book order.</p></div>` : ""}
@@ -146,12 +146,56 @@
         <div class="lessons">${cl.map(l => { const s = status(l.id); return `<a class="lcard" href="#${l.id}"><span class="n">Lesson ${l.ch}.${l.n}${l.pages ? " · pp. " + esc(l.pages) : ""}</span>
           <div><h4>${esc(l.title)}</h4><div class="eq">${esc(l.eq)}</div></div>
           <div class="foot"><span>${l.mins || 50} min</span>${s === "done" ? `<span class="chip done">✓ Done</span>` : s === "part" ? `<span class="chip part">In progress</span>` : `<span class="chip">Not started</span>`}</div></a>`; }).join("")}
+          ${window.CHAPTERS[bid + "-" + ch.n] ? `<a class="lcard ko" href="#ko-${bid}-${ch.n}"><span class="n">Chapter ${ch.n} · Revision</span><div><h4>Knowledge organiser & chapter enquiry</h4><div class="eq">${esc(window.CHAPTERS[bid + "-" + ch.n].enquiry.q)}</div></div><div class="foot"><span>Summary · dates · people · terms</span>${window.Store.item("ko-" + bid + "-" + ch.n).done ? `<span class="chip done">✓ Enquiry written</span>` : `<span class="chip">Enquiry</span>`}</div></a>` : ""}
           ${ct.map(t => { const r = window.Store.item(t.id); return `<a class="lcard test" href="#${t.id}"><span class="n">Unit test</span><div><h4>${esc(t.title)}</h4><div class="eq">${t.qs.length} quick questions + exam questions</div></div>
           <div class="foot"><span>${t.mins || 40} min</span>${r.quiz && r.quiz.done ? `<span class="chip done">${r.quiz.score}/${r.quiz.total}</span>` : `<span class="chip">Not taken</span>`}</div></a>`; }).join("")}
           ${!cl.length && !ct.length ? `<p class="muted">Coming soon.</p>` : ""}</div></div>`; }).join("")}
       ${ts.filter(t => !t.ch).map(t => `<div class="chap"><div class="chap-head"><span class="num">★</span><h2 style="margin:0">${esc(t.title)}</h2></div>
         <a class="lcard test" href="#${t.id}" style="max-width:420px"><span class="n">Full exam practice</span><div><h4>${esc(t.title)}</h4><div class="eq">${esc(t.blurb || "")}</div></div><div class="foot"><span>${t.mins} min</span></div></a></div>`).join("")}
       </div></section></main>` + foot();
+  }
+
+  // ---------------- KNOWLEDGE ORGANISER ----------------
+  function chapterTerms(bid, n) { const seen = new Set(); return bookLessons(bid).filter(l => n == null || l.ch === n).flatMap(l => (l.terms || []).map(t => [t[0], t[1], l])).filter(([t]) => { const k = t.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }); }
+  function ko(app, bid, n) {
+    const b = C.books[bid], y = C.years.find(x => x.id === b.year), K = window.CHAPTERS[bid + "-" + n], ch = b.chapters.find(c => c.n === n);
+    document.body.dataset.book = bid;
+    const id = "ko-" + bid + "-" + n, r = window.Store.item(id);
+    const terms = chapterTerms(bid, n);
+    app.innerHTML = topbar([[y.name, "#" + y.id], [b.short, "#book-" + bid], ["Chapter " + n + " revision"]]) + `<main>
+      <section class="lesson-hero"><div class="wrap"><div class="kicker">Chapter ${n} · Knowledge organiser${ch.pages ? " · Book pages " + esc(ch.pages) : ""}</div><h1>${esc(ch.title)}</h1>
+        <div class="eqbox"><div class="lab">Chapter enquiry</div><q>${esc(K.enquiry.q)}</q></div></div></section>
+      <div class="wrap" style="padding:28px 0 40px">
+        <div class="ko-grid">
+          <div class="box ko-sum"><h3>The chapter in a nutshell</h3><ul>${K.summary.map(s => `<li>${inline(s)}</li>`).join("")}</ul></div>
+          <div class="box"><h3>Key dates</h3><dl class="kdates">${K.dates.map(([d, t]) => `<dt>${esc(d)}</dt><dd>${inline(t)}</dd>`).join("")}</dl></div>
+          <div class="box"><h3>Key people</h3><dl class="terms">${K.people.map(([p, t]) => `<dt>${esc(p)}</dt><dd>${inline(t)}</dd>`).join("")}</dl></div>
+          <div class="box"><h3>Key terms</h3><dl class="terms">${terms.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("")}</dl></div>
+        </div>
+        <div class="act" style="margin-top:24px"><h3>Chapter enquiry: ${esc(K.enquiry.q)}</h3>${K.enquiry.intro ? `<p class="how">${inline(K.enquiry.intro)}</p>` : ""}
+          ${K.enquiry.plan ? `<details class="reveal" open><summary>Plan your answer</summary><ol>${K.enquiry.plan.map(p => `<li>${inline(p)}</li>`).join("")}</ol></details>` : ""}
+          <textarea id="koans" rows="14" placeholder="Write your extended answer here. It saves as you type.">${esc(r.text || "")}</textarea><div class="wc" id="kowc"></div><span class="saved"></span>
+          ${K.enquiry.model ? `<details class="reveal"><summary>Read a model answer</summary>${paras(K.enquiry.model)}</details>` : ""}</div>
+        <div class="nextrow"><a class="btn ghost" href="#book-${bid}">← Back to the book</a><button class="btn ghost" onclick="window.print()">Print this page</button></div>
+      </div></main>` + foot();
+    const ta = $("#koans"), wc = $("#kowc"); const cnt = () => wc.textContent = (ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0) + " words";
+    const sv = window.A.debounce(() => { window.Store.save(id, { text: ta.value, done: ta.value.trim().split(/\s+/).length >= 150 }); const s = ta.parentNode.querySelector(".saved"); s.textContent = "✓ Saved"; setTimeout(() => s.textContent = "", 1800); });
+    ta.addEventListener("input", () => { cnt(); sv(); }); cnt();
+  }
+  function rev(app, bid) {
+    const b = C.books[bid], y = C.years.find(x => x.id === b.year); document.body.dataset.book = bid;
+    const Ks = b.chapters.map(c => window.CHAPTERS[bid + "-" + c.n]).filter(Boolean);
+    const dates = Ks.flatMap(K => K.dates.map(d => [d[0], d[1], K.n]));
+    const ppl = []; const seen = new Set(); Ks.forEach(K => K.people.forEach(p => { if (!seen.has(p[0])) { seen.add(p[0]); ppl.push(p); } }));
+    const terms = chapterTerms(bid, null).sort((a, c) => a[0].localeCompare(c[0]));
+    app.innerHTML = topbar([[y.name, "#" + y.id], [b.short, "#book-" + bid], ["Revision"]]) + `<main>
+      <section class="lesson-hero"><div class="wrap"><div class="kicker">Revision</div><h1>${esc(b.title)}</h1><p class="lead">The whole book on one page: every key date in order, every key person and every key term.</p></div></section>
+      <div class="wrap" style="padding:28px 0 40px">
+        <div class="box"><h3>Master timeline</h3><dl class="kdates">${dates.map(([d, t, n]) => `<dt>${esc(d)}</dt><dd>${inline(t)} <span class="muted small">(Ch. ${n})</span></dd>`).join("")}</dl></div>
+        <div class="ko-grid" style="margin-top:20px"><div class="box"><h3>Key people</h3><dl class="terms">${ppl.map(([p, t]) => `<dt>${esc(p)}</dt><dd>${inline(t)}</dd>`).join("")}</dl></div>
+        <div class="box"><h3>Glossary (${terms.length} terms)</h3><dl class="terms">${terms.map(([t, d, l]) => `<dt>${esc(t)}</dt><dd>${esc(d)} <a class="small" href="#${l.id}">Lesson ${l.ch}.${l.n}</a></dd>`).join("")}</dl></div></div>
+        <div class="nextrow"><a class="btn ghost" href="#book-${bid}">← Back to the book</a><button class="btn ghost" onclick="window.print()">Print this page</button></div>
+      </div></main>` + foot();
   }
 
   // ---------------- LESSON ----------------
@@ -165,6 +209,14 @@
     const list = bookLessons(L.book), idx = list.findIndex(l => l.id === id), prev = list[idx - 1], nxt = list[idx + 1];
     const save = patch => window.Store.save(id, patch);
     const tn = k => T && L.teacher && L.teacher[k] ? `<div class="teacher-note"><b>Teacher notes</b>${paras(L.teacher[k])}</div>` : "";
+    const doNow = (() => {
+      const before = list.slice(0, idx).filter(l => l.check && l.check.length); if (!before.length) return [];
+      let seed = [...id].reduce((s, ch) => s * 31 + ch.charCodeAt(0) >>> 0, 7) + Math.floor(Date.now() / 6048e5);
+      const rnd = n => { seed = (seed * 9301 + 49297) % 233280; return Math.floor(seed / 233280 * n); };
+      const pick = (ls, n) => { const out = []; for (let t = 0; t < n * 4 && out.length < n && ls.length; t++) { const l = ls[rnd(ls.length)], q = l.check[rnd(l.check.length)]; if (!out.some(o => o.q === q.q)) out.push(Object.assign({}, q, { q: q.q + ` (from Lesson ${l.ch}.${l.n})` })); } return out; };
+      const last = before.slice(-1), recent = before.slice(-5, -1), older = before.slice(0, -5);
+      return pick(last, 2).concat(pick(recent.length ? recent : last, 2), pick(older.length ? older : (recent.length ? recent : last), 1)).slice(0, 5);
+    })();
     const stageOk = k => { const r = rec(); return { think: !!r.eq1, learn: !!r.read, do: r.act && Object.values(r.act).some(a => a.done), check: r.check && r.check.done, exam: r.exam && r.exam.done, review: !!r.complete }[k]; };
 
     app.innerHTML = topbar([[y.name, "#" + y.id], [b.short, "#book-" + b.id], ["Lesson " + L.ch + "." + L.n]]) + `<main>
@@ -190,6 +242,7 @@
       const r = rec();
       let h = "";
       if (r.feedback || r.mark) h += `<div class="feedback-box"><b>Feedback from your teacher${r.mark ? " · " + esc(r.mark) : ""}</b><p style="margin:6px 0 0">${esc(r.feedback || "")}</p></div>`;
+      if (k === "think" && doNow.length) h += `<div class="act donow"><h3>Do Now: remember earlier lessons</h3><p class="how">Five quick questions from earlier lessons in this book. Answer from memory first: no looking back!</p><div id="donowbox"></div></div>`;
       if (k === "think") h += `<div class="stage-tag">Step 1 · Think</div><h2>${esc(L.hook.title || "Starter")}</h2>
           <div class="prose">${paras(L.hook.text || "")}</div>${render(L.hook.visual)}${render(L.hook.visual2)}
           ${L.hook.source ? srcHTML(L.hook.source) : ""}
@@ -197,9 +250,9 @@
           <textarea id="eq1" placeholder="My first thoughts are…">${esc(r.eq1 || "")}</textarea><span class="saved"></span></div>${tn("think")}`;
       if (k === "learn") h += `<div class="stage-tag">Step 2 · Learn</div><div class="prose">${L.learn.map(s => `<h3>${esc(s.h)}</h3>${paras(s.p)}${s.v ? render(s.v) : ""}${s.v2 ? render(s.v2) : ""}${s.src ? srcHTML(s.src) : ""}${s.box ? `<div class="callout ${s.box.tip ? "tip" : ""}"><h4>${esc(s.box.h)}</h4>${paras(s.box.p)}</div>` : ""}`).join("")}</div>
           <label style="display:flex;gap:10px;align-items:center;margin-top:20px;font-weight:600"><input type="checkbox" id="readok" ${r.read ? "checked" : ""} style="width:22px;height:22px"> I have read and understood this section</label>${tn("learn")}`;
-      if (k === "do") h += `<div class="stage-tag">Step 3 · Do</div><h2>Your turn</h2>${L.do.map((a, i) => `<div class="act"><h3>${esc(a.title)}</h3><p class="how">${inline(a.how || "")}</p>${a.src ? srcHTML(a.src) : ""}<div data-actbox="${i}"></div></div>`).join("")}${tn("do")}`;
+      if (k === "do") h += `<div class="stage-tag">Step 3 · Do</div><h2>Your turn</h2>${L.do.map((a, i) => `<div class="act"><h3>${esc(a.title)}</h3><p class="how">${inline(a.how || "")}</p>${a.src ? srcHTML(a.src) : ""}${(a.srcs || []).map(srcHTML).join("")}<div data-actbox="${i}"></div></div>`).join("")}${tn("do")}`;
       if (k === "check") h += `<div class="stage-tag">Step 4 · Check</div><h2>Checkpoint</h2><p>Quick questions to check you've got the key ideas. You'll see why each answer is right or wrong.</p><div id="quizbox"></div>${tn("check")}`;
-      if (k === "exam") h += `<div class="stage-tag">Step 5 · Exam practice</div><h2>Mini exam practice</h2><p>A real exam-style question on this lesson. Write your answer, then use the mark scheme to mark it. Your teacher can see it and give feedback.</p><div id="exambox"></div>${tn("exam")}`;
+      if (k === "exam") h += `<div class="stage-tag">Step 5 · Exam practice</div><h2>Mini exam practice</h2><p>A real exam-style question on this lesson. Write your answer, then use the mark scheme to mark it. Your teacher can see it and give feedback.</p><div id="exambox"></div>${L.exam2 ? `<h3 style="margin-top:28px">Second question: a different question type</h3><div id="exambox2"></div>` : ""}${tn("exam")}`;
       if (k === "review") h += `<div class="stage-tag">Step 6 · In class</div><h2>Bring this to class</h2>
           <div class="callout"><h4>Discussion</h4><ol>${L.review.discuss.map(d => `<li>${inline(d)}</li>`).join("")}</ol></div>
           ${L.review.task ? `<div class="callout tip"><h4>Class task</h4>${paras(L.review.task)}</div>` : ""}
@@ -216,7 +269,9 @@
       hydrateWiki(box);
       if (k === "do") L.do.forEach((a, i) => window.A.activity(box.querySelector(`[data-actbox="${i}"]`), a, (rec().act || {})[i], st => save({ act: { [i]: st } })));
       if (k === "check") window.A.quiz($("#quizbox"), L.check, rec().check, st => save({ check: st }));
+      if (k === "think" && doNow.length) window.A.quiz($("#donowbox"), doNow, null, st => save({ donow: { score: st.score, total: st.total, done: st.done } }));
       if (k === "exam") window.A.exam($("#exambox"), L.exam, rec().exam, st => save({ exam: st }), T);
+      if (k === "exam" && L.exam2) window.A.exam($("#exambox2"), L.exam2, rec().exam2, st => save({ exam2: st }), T);
       bindText("eq1"); bindText("eq2"); bindText("askq", "ask");
       const ro = $("#readok"); if (ro) ro.onchange = () => { save({ read: ro.checked }); nav("learn"); };
       window.scrollTo({ top: Math.min(window.scrollY, $(".lesson-hero").offsetHeight - 60), behavior: "smooth" });
@@ -297,5 +352,5 @@
       </div></section></main>` + foot();
   }
 
-  window.Views = { login, home, year, book, lesson, test, progress, topbar, foot, bookLessons, bookTests, status };
+  window.Views = { login, home, year, book, lesson, test, progress, ko, rev, topbar, foot, bookLessons, bookTests, status };
 })();

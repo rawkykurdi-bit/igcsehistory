@@ -99,11 +99,37 @@
     count();
   }
 
+  // ---------- SOURCE WORK ----------
+  function source(el, a, sv, save) {
+    const st = sv && sv.ans ? sv : { ans: {} };
+    el.innerHTML = a.qs.map((q, i) => `<div class="srcq"><p class="qtext"><b>${i + 1}. ${inline(q.q)}</b>${q.marks ? ` <span class="muted small">(${q.marks} marks)</span>` : ""}</p>
+      <textarea data-i="${i}" rows="4" placeholder="Your answer…">${esc(st.ans[i] || "")}</textarea>
+      ${q.a ? `<details class="reveal"><summary>Check your answer</summary>${window.V.paras(q.a)}</details>` : ""}</div>`).join("") + savedTag();
+    const sw = debounce(() => { save(st); flashSaved(el); });
+    el.addEventListener("input", e => { const t = e.target.closest("textarea[data-i]"); if (!t) return; st.ans[t.dataset.i] = t.value; st.done = Object.values(st.ans).filter(v => v.trim().split(/\s+/).length >= 8).length >= Math.min(2, a.qs.length); sw(); });
+  }
+
+  // ---------- IMPROVE A WEAK ANSWER ----------
+  function improve(el, a, sv, save) {
+    const st = sv && sv.text !== undefined ? sv : { text: "", mark: "", notes: "" };
+    el.innerHTML = `<div class="exam"><div class="eh"><span>Mark it, then improve it</span>${a.marks ? `<span>${a.marks} marks</span>` : ""}</div><div class="eb">
+      <p class="qtext"><b>Exam question:</b> ${inline(a.q)}</p>
+      <div class="weak"><div class="lab">A student's answer</div>${window.V.paras(a.weak)}</div>
+      <label class="f">1. What mark would you give it, and why? What is missing or wrong?<textarea data-n rows="3" placeholder="I would give it … because…">${esc(st.notes)}</textarea></label>
+      <details class="reveal"><summary>See the examiner's comments</summary>${a.mark ? `<p><b>Mark: ${esc(a.mark)}</b></p>` : ""}<ul>${a.issues.map(t => `<li>${inline(t)}</li>`).join("")}</ul></details>
+      <label class="f">2. Rewrite it so it would reach the top level<textarea data-t rows="8" placeholder="Rewrite the answer here…">${esc(st.text)}</textarea></label>${savedTag()}
+      ${a.better ? `<details class="reveal"><summary>Compare with an improved answer</summary>${window.V.paras(a.better)}</details>` : ""}
+    </div></div>`;
+    const sw = debounce(() => { save(st); flashSaved(el); });
+    el.querySelector("[data-n]").addEventListener("input", e => { st.notes = e.target.value; sw(); });
+    el.querySelector("[data-t]").addEventListener("input", e => { st.text = e.target.value; st.done = st.text.trim().split(/\s+/).length >= 40; sw(); });
+  }
+
   function activity(el, a, sv, save) {
     el.innerHTML = "";
     const box = document.createElement("div");
     el.appendChild(box);
-    ({ sort, match, table, write, order: (e, x, s, f) => orderish(e, x, s, f, true), rank: (e, x, s, f) => orderish(e, x, s, f, false) }[a.t] || write)(box, a, sv, save);
+    ({ sort, match, table, write, source, improve, order: (e, x, s, f) => orderish(e, x, s, f, true), rank: (e, x, s, f) => orderish(e, x, s, f, false) }[a.t] || write)(box, a, sv, save);
   }
 
   // ---------- MCQ quiz ----------

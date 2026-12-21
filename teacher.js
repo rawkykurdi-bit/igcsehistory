@@ -64,7 +64,7 @@
     const perLesson = lessonCols.map(c => { const xs = d.map(r => r.items[c.id]?.check).filter(x => x && x.done).map(x => x.score / x.total); const cf = d.map(r => r.items[c.id]?.conf).filter(Boolean); return { c, n: xs.length, avg: xs.length ? xs.reduce((a, x) => a + x, 0) / xs.length : null, conf: cf.length ? cf.reduce((a, x) => a + x, 0) / cf.length : null }; });
     const weak = perLesson.filter(p => p.n).sort((a, b) => a.avg - b.avg).slice(0, 4);
     const asks = d.flatMap(r => lessonCols.map(c => ({ who: r.s.name, l: c.label, q: r.items[c.id]?.ask, uid: r.s.uid, id: c.id })).filter(x => x.q && x.q.trim()));
-    const toMark = d.flatMap(r => cs.map(c => { const it = r.items[c.id]; const has = it && ((it.exam && it.exam.done) || it.submitted); return has && !it.fbAt ? { who: r.s.name, l: c.label, uid: r.s.uid, id: c.id } : null; }).filter(Boolean));
+    const toMark = d.flatMap(r => cs.map(c => { const it = r.items[c.id]; const has = it && ((it.exam && it.exam.done) || (it.exam2 && it.exam2.done) || it.submitted); return has && !it.fbAt ? { who: r.s.name, l: c.label, uid: r.s.uid, id: c.id } : null; }).filter(Boolean));
 
     $("#dash").innerHTML = `
       <div class="stats">
@@ -95,7 +95,7 @@
       if (s.cells) body += Object.entries(s.cells).filter(([, v]) => v.trim()).map(([k, v]) => { const [r, c] = k.split("_"); return `<p><b>${esc(a.rows[r])} · ${esc(a.cols[c])}:</b> ${esc(v)}</p>`; }).join("");
       if (s.total) body += `<p class="small">Score: ${s.score}/${s.total}</p>`;
       return `<div class="box" style="margin:8px 0"><h4>${esc(a.title)}</h4>${body || `<p class="small muted">Started</p>`}</div>`; }).join("") : "";
-    const exams = L ? [[L.exam, rec.exam]] : (T ? T.exams.map((x, i) => [x, (rec.exams || {})[i]]) : []);
+    const exams = L ? [[L.exam, rec.exam]].concat(L.exam2 ? [[L.exam2, rec.exam2]] : []) : (T ? T.exams.map((x, i) => [x, (rec.exams || {})[i]]) : []);
     m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Student work"><button class="x" data-close aria-label="Close">×</button>
       <div class="kicker muted">${esc(row.s.name)}</div><h2>${esc(L ? L.title : T.title)}</h2>
       ${L ? `<p><b>First answer to the essential question:</b> ${esc(rec.eq1 || "–")}</p><p><b>Final answer:</b> ${esc(rec.eq2 || "–")}</p>
