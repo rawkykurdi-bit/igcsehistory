@@ -78,6 +78,9 @@ ussr-ch1–5.js, ussr-tests.js   Year 10 · USSR
 de-ch1–5.js,   de-tests.js     Year 10 · Germany
 usa-ch1–5.js,  usa-tests.js    Year 11 · USA
 un-ch1–5.js,   un-tests.js     Year 11 · League & UN
+*-deep-*.js                 extra depth for each book: more content, source work, a second exam
+                           question, weak answers to mark, and chapter knowledge organisers
+TEACHER-CHECKLIST.md       facts to check before teaching, and known textbook errors
 bis-crest.png, teacher.jpg     school crest and teacher photo
 firestore.rules            database security rules
 ```
