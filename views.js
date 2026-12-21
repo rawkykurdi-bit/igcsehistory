@@ -14,7 +14,7 @@
   const photo = cls => `<img class="${cls}" src="${esc(T0.photo || "")}" alt="${esc(T0.name || "")}" onerror="this.remove()">`;
   const avatar = () => `<span class="avatar"><span class="mono">${esc(initials(T0.name))}</span>${photo("")}</span>`;
   const seal = (small) => `<span class="seal"><img src="${esc(small ? (CFG.shield || CFG.crest) : CFG.crest)}" alt="${esc(CFG.schoolName)} crest"></span>`;
-  const teacherChip = () => T0.name ? `<div class="teacher-chip">${avatar()}<div><small>${esc(T0.label || "Taught by")}</small><b>${esc(T0.name)}</b></div></div>` : "";
+  const teacherChip = () => T0.name ? `<div class="teacher-chip plain"><div><small>${esc(T0.label || "Taught by")}</small><b>${esc(T0.name)}</b></div></div>` : "";
 
   function topbar(crumbs = []) {
     const u = window.Store.user();
@@ -97,7 +97,7 @@
           <div class="hx-school">${seal()}<span><b>${esc(CFG.schoolName)}</b>${CFG.tagline ? `<i>${esc(CFG.tagline)}</i>` : ""}</span></div>
           <div class="hx-eyebrow">${esc(CFG.pathway)}<span></span>Pearson Edexcel 4HI1</div>
           <h1 class="hx-title">IGCSE <em>History</em></h1>
-          ${T0.name ? `<div class="m-only">${teacherChip()}</div>` : ""}
+          ${T0.name ? `<div class="m-only hx-mteach">${esc(T0.label || "Taught by")} <b>${esc(T0.name)}</b></div>` : ""}
           <p class="hx-greet">${hi}, ${esc(u.name.split(" ")[0])}. ${isT ? "Your classes, lessons and students' work are all here." : next ? "Pick up where you left off, or choose your class below." : "You've completed every lesson so far: brilliant work."}</p>
           <div class="hx-actions">
             ${isT ? `<a class="hbtn" href="#teacher">Open teacher dashboard <span>→</span></a><a class="hbtn ghost" href="#y10">Browse lessons</a>`
@@ -105,8 +105,19 @@
           </div>
           ${isT ? "" : `<div class="mini-stats"><div><b>${done}<small style="font-size:18px;opacity:.6">/${myLessons.length}</small></b><span>lessons completed</span></div><div><b>${avg}</b><span>average checkpoint</span></div><div><b>${esc(myYear.name)}</b><span>your class</span></div></div>`}
         </div>
-        ${T0.name ? `<figure class="hx-portrait"><div class="hx-frame"><span class="mono">${esc(initials(T0.name))}</span>${photo("ph")}</div>
-          <figcaption><small>${esc(T0.label || "Taught by")}</small><b>${esc(T0.name)}</b><span>Department of History</span></figcaption></figure>` : ""}
+        <div class="hx-flip" role="button" tabindex="0" aria-pressed="false" aria-label="Flip card to meet your teacher">
+          <div class="hx-flip-in">
+            <div class="hx-face hx-front">
+              <img class="hx-crestbg" src="${esc(CFG.crest)}" alt="">
+              <small>Why we study history</small>
+              <blockquote>History is the witness of the times, the light of truth, the life of memory and the teacher of life.</blockquote>
+              <cite>Cicero, <i>De Oratore</i>, 55 BC</cite>
+              ${T0.name ? `<span class="hx-fliphint">Meet your teacher <i>↻</i></span>` : ""}
+            </div>
+            ${T0.name ? `<div class="hx-face hx-back"><div class="hx-frame"><span class="mono">${esc(initials(T0.name))}</span>${photo("ph")}</div>
+              <div class="hx-cap"><small>${esc(T0.label || "Taught by")}</small><b>${esc(T0.name)}</b><span class="hx-fliphint">Back <i>↻</i></span></div></div>` : ""}
+          </div>
+        </div>
       </div>
       <nav class="hx-books wrap" aria-label="Books">${C.years.flatMap(y => y.books.map(id => { const b = C.books[id]; const m = (b.title.match(/(\d{4})\s*[–-]\s*c?(\d{2,4})/) || []); return `<a href="#book-${esc(id)}"><small>${esc(y.name)}</small><b>${esc(b.short)}</b><span>${m[1] ? esc(m[1] + "–" + m[2]) : ""}</span></a>`; })).join("")}</nav>
       </section>
@@ -119,6 +130,9 @@
           <ul>${y.books.map(id => { const bk = C.books[id]; const m = (bk.title.match(/(\d{4})\s*[–-]\s*c?(\d{2,4})/) || []); return `<li><b>${esc(bk.short)}</b><span>${m[1] ? esc(m[1] + "–" + m[2]) : ""}</span></li>`; }).join("")}</ul>
           <span class="hx-cgo">Open ${esc(y.name)} <i>→</i></span>
         </a>`).join("")}</div></div></section></main>` + foot();
+    const fl = app.querySelector(".hx-flip");
+    if (fl && T0.name) { const t = () => { fl.classList.toggle("on"); fl.setAttribute("aria-pressed", fl.classList.contains("on")); };
+      fl.addEventListener("click", t); fl.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } }); }
   }
 
   // ---------------- YEAR: pick book ----------------

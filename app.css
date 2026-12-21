@@ -553,3 +553,31 @@ body.present .scene-t b{font-size:34px}
 :root[data-theme=dark] .hx-cgo,:root[data-theme=dark] .hx-sechead span{color:#ff6b7f}
 .hx-eyebrow{flex-wrap:wrap;row-gap:8px}
 @media(max-width:560px){.hx-eyebrow{letter-spacing:.14em;font-size:11px}.hx .mini-stats div:last-child{display:none}}
+/* flip card: quote front, teacher back */
+.hx-flip{justify-self:end;width:min(100%,340px);aspect-ratio:4/5;perspective:1400px;cursor:pointer;outline:none}
+.hx-flip:focus-visible .hx-face{box-shadow:0 0 0 2px var(--gold)}
+.hx-flip-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.hx-flip.on .hx-flip-in{transform:rotateY(180deg)}
+.hx-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.hx-front{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:36px 34px;border:1px solid rgba(230,179,37,.45);background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01))}
+.hx-front::before{content:"\201C";position:absolute;top:6px;left:24px;font:400 140px/1 var(--serif);color:rgba(230,179,37,.25)}
+.hx-crestbg{position:absolute;right:-50px;bottom:-40px;width:230px;opacity:.06;filter:grayscale(1) brightness(3);pointer-events:none}
+.hx-front small{font:700 11px/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.hx-front blockquote{margin:0;font:italic 400 clamp(21px,2vw,25px)/1.38 var(--serif);color:#fff;letter-spacing:-.005em}
+.hx-front cite{font:500 13.5px/1.3 var(--body);font-style:normal;color:rgba(255,255,255,.6)}
+.hx-front cite i{font-style:italic}
+.hx-fliphint{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 var(--body);color:rgba(255,255,255,.7);transition:color .2s}
+.hx-fliphint i{font-style:normal;font-size:16px;color:var(--gold);transition:transform .4s}
+.hx-front .hx-fliphint{position:absolute;left:34px;bottom:28px}
+.hx-flip:hover .hx-fliphint{color:#fff}.hx-flip:hover .hx-fliphint i{transform:rotate(180deg)}
+.hx-back{transform:rotateY(180deg);background:#14244b;border:1px solid rgba(230,179,37,.45)}
+.hx-back .hx-frame{position:absolute;inset:0;aspect-ratio:auto;box-shadow:none}
+.hx-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;display:grid;gap:4px;padding:70px 26px 24px;background:linear-gradient(transparent,rgba(6,13,34,.94))}
+.hx-cap small{font:700 11px/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.hx-cap b{font:500 26px/1.15 var(--serif);color:#fff}
+.hx-cap .hx-fliphint{margin-top:8px}
+.hx-mteach{font-size:14px;color:rgba(255,255,255,.65);margin-bottom:18px}
+.hx-mteach b{font:500 16px var(--serif);color:#fff;margin-left:4px}
+@media(max-width:860px){.hx-flip{display:none}}
+@media(prefers-reduced-motion:reduce){.hx-flip-in{transition:none}}
+.teacher-chip.plain{padding:10px 18px}
