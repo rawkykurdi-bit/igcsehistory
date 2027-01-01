@@ -1,16 +1,16 @@
 <!doctype html><meta charset="utf-8"><title>pick</title>
 <style>body{margin:0;background:#111;color:#eee;font:12px/1.2 sans-serif}#g{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px}
-.l{display:grid;grid-template-columns:70px repeat(4,1fr);gap:4px;align-items:start;background:#1c1c1c;padding:4px}.l b{font-size:13px;color:#fc6}
-.c{position:relative}.c img{width:100%;height:150px;object-fit:cover;display:block;background:#333}.c span{position:absolute;left:2px;top:2px;background:#000c;color:#fff;padding:1px 4px;font-weight:700;font-size:14px}
+.l{display:grid;grid-template-columns:70px repeat(6,1fr);gap:4px;align-items:start;background:#1c1c1c;padding:4px}.l b{font-size:13px;color:#fc6}
+.c{position:relative}.c img{width:100%;height:115px;object-fit:cover;display:block;background:#333}.c span{position:absolute;left:2px;top:2px;background:#000c;color:#fff;padding:1px 4px;font-weight:700;font-size:14px}
 .c i{display:block;font-style:normal;font-size:10px;color:#aaa;height:24px;overflow:hidden}</style>
 <div id="g"></div><pre id="out" style="white-space:pre-wrap;font-size:11px"></pre>
 <script>
 const P=new URLSearchParams(location.search), from=+(P.get("from")||0), n=+(P.get("n")||10);
 (async()=>{const Q=await (await fetch("queries.json?"+Date.now())).json();const ids=Object.keys(Q).slice(from,from+n);const res={};
-for(const id of ids){const u="https://commons.wikimedia.org/w/api.php?origin=*&action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch="+encodeURIComponent(Q[id]+" filetype:bitmap")+"&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=400&iiextmetadatafilter=LicenseShortName";
+for(const id of ids){const u="https://commons.wikimedia.org/w/api.php?origin=*&action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch="+encodeURIComponent(Q[id]+" filetype:bitmap")+"&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=330&iiextmetadatafilter=LicenseShortName";
  let pages=[];try{const j=await (await fetch(u)).json();pages=(j.query&&j.query.pages||[]).sort((a,b)=>a.index-b.index)}catch(e){}
- pages=pages.filter(p=>p.imageinfo&&p.imageinfo[0].width>=500&&!/stamp|logo|coat of arms|flag of|map/i.test(p.title)).slice(0,4);
+ pages=pages.filter(p=>p.imageinfo&&p.imageinfo[0].width>=500&&!/stamp|logo|coat of arms|flag of|map/i.test(p.title)).slice(0,6);
  res[id]=pages.map(p=>p.title);
- const d=document.createElement("div");d.className="l";d.innerHTML="<b>"+id+"</b>"+pages.map((p,i)=>`<div class=c><img src="${p.imageinfo[0].thumburl}"><span>${"abcd"[i]}</span><i>${(p.imageinfo[0].extmetadata.LicenseShortName||{}).value||""} · ${p.title.slice(5,60)}</i></div>`).join("");document.getElementById("g").appendChild(d);}
+ const d=document.createElement("div");d.className="l";d.innerHTML="<b>"+id+"</b>"+pages.map((p,i)=>`<div class=c><img src="${p.imageinfo[0].thumburl}"><span>${"abcdef"[i]}</span><i>${(p.imageinfo[0].extmetadata.LicenseShortName||{}).value||""} · ${p.title.slice(5,60)}</i></div>`).join("");document.getElementById("g").appendChild(d);}
 document.getElementById("out").textContent=JSON.stringify(res);document.title="done";})();
 </script>
