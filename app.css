@@ -1181,3 +1181,35 @@ kbd{font-family:var(--body)}
 .boot p.boot-q{color:rgba(244,236,221,.86)!important;font-size:17px!important;margin-top:26px!important}
 .boot-q span{color:#c9a865!important}
 @media(prefers-reduced-motion:reduce){.boot::before,.boot-line::after{animation:none}}
+/* ===== Crest, designer pass ===== */
+.lx3-shield{width:46px;height:auto;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.lx3-top{gap:18px}
+.lx3-top>span:last-child{padding-left:18px}
+.lx3-top b{font:500 13px/1.3 var(--body)!important;letter-spacing:.14em;text-transform:uppercase}
+.lx3-top i{font-size:15px!important}
+/* loading screen: the crest alone */
+.boot2{gap:0}
+.boot2::before{background:radial-gradient(60% 55% at 50% 48%,rgba(38,28,18,.6),rgba(12,9,6,.97) 100%),url(photo-versailles.jpg) 50% 40%/cover no-repeat!important;filter:saturate(.7)}
+.boot2::after{display:none}
+.boot2-shield{width:72px;height:auto;margin:0 auto;display:block;filter:drop-shadow(0 14px 30px rgba(0,0,0,.6));animation:boot2in 1.1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes boot2in{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.boot2 .boot-line{width:64px;margin-top:30px;animation:bootfade .9s .5s both}
+@media(prefers-reduced-motion:reduce){.boot2-shield{animation:none}}
+.boot2{background:#0f0b08!important}
+.boot2::before{background:url(photo-versailles.jpg) 50% 40%/cover no-repeat!important;opacity:.06!important;filter:grayscale(.4) blur(1px);animation:none}
+.boot2-shield{width:84px}
+.boot2 .boot-line{background:rgba(214,178,110,.18)}
+.lx3-logo{width:96px;height:auto;display:block;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+.lx3-top{gap:22px}
+.lx3-top>span:last-child{padding-left:22px;align-self:center}
+.lx3-top i{font-size:17px!important}
+.boot2-shield{width:128px}
+@media(max-width:900px){.lx3-logo{width:80px}.lx3-top i{font-size:15px!important}}
+.lx3-logo{width:112px}.lx3-top{padding-bottom:18px}@media(max-width:900px){.lx3-logo{width:88px}}
+@media(max-width:900px){.lx3-logo{width:92px!important;flex:none}}.lx3-logo{flex:none}
+/* no school branding */
+.lx3-mid{margin-top:auto}
+@media(max-width:900px){.lx3-mid{margin-top:8px}}
+.boot2-mark{font:300 clamp(40px,5.4vw,60px)/1 var(--serif);letter-spacing:-.04em;color:#fbf5ea;animation:boot2in 1.1s cubic-bezier(.2,.7,.2,1) both}
+.boot2-mark em{font-style:italic;font-weight:400;background:linear-gradient(180deg,#f2d79f,#c9974a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.tb-brand .seal:empty{display:none}

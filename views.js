@@ -13,14 +13,14 @@
   // photo with graceful fallback to gold monogram if img/teacher.jpg isn't there yet
   const photo = cls => `<img class="${cls}" src="${esc(T0.photo || "")}" alt="${esc(T0.name || "")}" onerror="this.remove()">`;
   const avatar = () => `<span class="avatar"><span class="mono">${esc(initials(T0.name))}</span>${photo("")}</span>`;
-  const seal = (small) => `<span class="seal"><img src="${esc(small ? (CFG.shield || CFG.crest) : CFG.crest)}" alt="${esc(CFG.schoolName)} crest"></span>`;
+  const seal = (small) => !(CFG.crest || CFG.shield) ? "" : `<span class="seal"><img src="${esc(small ? (CFG.shield || CFG.crest) : CFG.crest)}" alt="${esc(CFG.schoolName)} crest"></span>`;
   const teacherChip = () => T0.name ? `<div class="teacher-chip plain"><div><small>${esc(T0.label || "Taught by")}</small><b>${esc(T0.name)}</b></div></div>` : "";
 
   function topbar(crumbs = []) {
     const u = window.Store.user();
     const first = u ? esc(u.name.split(" ")[0]) : "";
     return `<header class="top tb"><div class="wrap">
-      <a class="tb-brand" href="#home" aria-label="IGCSE History, home">${seal(true)}<span class="tb-word"><b>IGCSE <em>History</em></b><small>${esc(CFG.schoolShort || "BIS")}<i></i>${esc(CFG.pathway || "")}</small></span></a>
+      <a class="tb-brand" href="#home" aria-label="IGCSE History, home">${seal(true)}<span class="tb-word"><b>IGCSE <em>History</em></b><small>${CFG.schoolShort ? `${esc(CFG.schoolShort)}<i></i>` : ""}${esc(CFG.pathway || "")}</small></span></a>
       ${crumbs.length ? `<nav class="tb-crumbs" aria-label="Breadcrumb">${crumbs.map(([t, h]) => h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`).join(`<i>/</i>`)}</nav>` : ""}
       <span class="sp"></span>
       ${u && window.Help ? `<div class="tb-help"><button class="tb-ico" data-help="search" aria-label="Search the course">${window.Help.ICON.search}<span>Search</span><kbd>/</kbd></button><button class="tb-ico tb-ask" data-help="ask" aria-label="Ask a question">${window.Help.ICON.ask}<span>Ask</span></button></div>` : ""}
@@ -34,7 +34,7 @@
   const QS = () => window.Quotes;
   function quoteHTML(i) { const q = QS().list[i]; return `<div class="hx-quote ${QS().size(q)}" aria-live="polite"><blockquote>${esc(q.text)}</blockquote><cite>${esc(q.author)}${q.source ? `, <i>${esc(q.source)}</i>` : ""}</cite></div>`; }
   function footQuote() { if (!window.Quotes) return ""; const q = QS().list[QS().pickShort()]; return `<p class="foot-q"><q>${esc(q.text)}</q> <span>${esc(q.author)}</span></p>`; }
-  const foot = () => `<footer class="foot"><div class="wrap">${footQuote()}${esc(CFG.schoolName)} · ${esc(C.spec)} · Lessons follow the order of the Pearson Edexcel student books. Maps, charts and illustrations are original; historical photographs come from Wikimedia Commons, each credited with its photographer and licence beneath it. Book photos via Wikimedia Commons: Spasskaya Tower by Юрий Д.К. (CC BY 4.0); Reichstag by Jürgen Matern (CC BY-SA 3.0); Empire State Building by Eric Kilby (CC BY-SA 2.0); UN General Assembly hall by Patrick Gruban (CC BY-SA 2.0).</div></footer>`;
+  const foot = () => `<footer class="foot"><div class="wrap">${footQuote()}${CFG.schoolName ? `${esc(CFG.schoolName)} · ` : ""}${esc(C.spec)} · Lessons follow the order of the Pearson Edexcel student books. Maps, charts and illustrations are original; historical photographs come from Wikimedia Commons, each credited with its photographer and licence beneath it. Book photos via Wikimedia Commons: Spasskaya Tower by Юрий Д.К. (CC BY 4.0); Reichstag by Jürgen Matern (CC BY-SA 3.0); Empire State Building by Eric Kilby (CC BY-SA 2.0); UN General Assembly hall by Patrick Gruban (CC BY-SA 2.0).</div></footer>`;
 
   // ---------------- ASSIGNMENTS (student side) ----------------
   function assignTitle(a) {
@@ -71,14 +71,14 @@
         <div class="lx3">
           <figure class="lx3-art" aria-hidden="true"><img src="photo-versailles.jpg" alt=""></figure>
           <div class="lx3-in">
-            <div class="lx-top lx3-top">${seal()}<span><b>${esc(CFG.schoolName)}</b>${CFG.tagline ? `<i>${esc(CFG.tagline)}</i>` : ""}</span></div>
+            
             <div class="lx3-mid">
               <div class="lx3-eyebrow">${esc(CFG.pathway)}<span></span><b>Pearson Edexcel 4HI1</b></div>
               <h1 class="lx3-title">IGCSE <em>History</em></h1>
               <p class="lx3-lead">Every lesson from class in one place. Prepare at home, practise for the exam and track your progress.</p>
             </div>
             <ol class="lx3-books">${C.years.flatMap(y => y.books).map((id, i) => { const bk = C.books[id]; const m = (bk.title.match(/(\d{4})\s*[–-]\s*c?(\d{2,4})/) || []); return `<li style="--img:url('lx-${esc(id)}.jpg')"><i>${["I","II","III","IV"][i] || i + 1}</i><b>${esc(bk.short)}</b><em>${m[1] ? esc(m[1] + "–" + m[2]) : ""}</em></li>`; }).join("")}</ol>
-            <div class="lx3-foot"><span>Department of History${T0.name ? ` · ${esc(T0.name)}` : ""}</span><span class="lx3-credit">Sir William Orpen, <i>The Signing of Peace in the Hall of Mirrors</i>, 1919</span></div>
+            <div class="lx3-foot"><span>${T0.name ? esc(T0.name) : ""}</span><span class="lx3-credit">Sir William Orpen, <i>The Signing of Peace in the Hall of Mirrors</i>, 1919</span></div>
           </div>
         </div>
         <div class="login-panel"><div class="lp3-orn" aria-hidden="true"><span></span>International GCSE · History<span></span></div><div class="tabs" role="tablist">
@@ -140,7 +140,7 @@
     app.innerHTML = topbar() + `<main>
       <section class="idband dash-hero hx"><div class="wrap">
         <div class="hx-main">
-          <div class="hx-school">${seal()}<span><b>${esc(CFG.schoolName)}</b>${CFG.tagline ? `<i>${esc(CFG.tagline)}</i>` : ""}</span></div>
+          ${CFG.schoolName ? `<div class="hx-school">${seal()}<span><b>${esc(CFG.schoolName)}</b>${CFG.tagline ? `<i>${esc(CFG.tagline)}</i>` : ""}</span></div>` : ""}
           <div class="hx-eyebrow">${esc(CFG.pathway)}<span></span>Pearson Edexcel 4HI1</div>
           <h1 class="hx-title">IGCSE <em>History</em></h1>
           ${T0.name ? `<div class="m-only hx-mteach">${esc(T0.label || "Taught by")} <b>${esc(T0.name)}</b></div>` : ""}
@@ -154,7 +154,7 @@
         <div class="hx-flip" role="button" tabindex="0" aria-pressed="false" aria-label="Flip card to meet your teacher">
           <div class="hx-flip-in">
             <div class="hx-face hx-front">
-              <img class="hx-crestbg" src="${esc(CFG.crest)}" alt="">
+              ${CFG.crest ? `<img class="hx-crestbg" src="${esc(CFG.crest)}" alt="">` : ""}
               <div class="hx-qhead"><small>Why we study history</small><button type="button" class="hx-shuffle" aria-label="Show another quote" title="Another quote"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 7h11l-3-3M20 17H9l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
               ${quoteHTML(QI)}
               ${T0.name ? `<span class="hx-fliphint">Meet your teacher <i>↻</i></span>` : ""}

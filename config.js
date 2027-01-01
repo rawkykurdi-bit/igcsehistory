@@ -2,12 +2,12 @@
    APP SETTINGS — the only file you need to edit to go live.
    ============================================================ */
 window.APP_CONFIG = {
-  schoolName: "The British International School of Sulaymaniyah",
+  schoolName: "",
   appName: "IGCSE History",
   pathway: "Global Studies Pathway",
-  tagline: "Where ambition meets opportunity",
-  crest: "bis-crest.png",
-  shield: "bis-shield.png",
+  tagline: "",
+  crest: "",
+  shield: "",
   qualification: "Pearson Edexcel International GCSE (9–1) · History (Modular) · 4XHI1",
   teacher: { name: "Rawky Kamal", label: "Taught by", photo: "teacher.jpg" },
 
