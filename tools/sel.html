@@ -1,6 +1,0 @@
-<!doctype html><meta charset="utf-8"><pre id=o></pre><script>
-// ?s=ussr-1-1:f,ussr-1-2:d  -> prints chosen titles using stored picks
-const s=new URLSearchParams(location.search).get("s")||"";const all={};const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("pick_"))ks.push(k)}ks.sort((a,b)=>{const x=a.startsWith("pick_x"),y=b.startsWith("pick_x");if(x!=y)return x?1:-1;return a.localeCompare(b)});ks.forEach(k=>Object.assign(all,JSON.parse(localStorage.getItem(k))));
-const out={};s.split(",").filter(Boolean).forEach(x=>{const [id,l]=x.split(":");const t=(all[id]||[])["abcdef".indexOf(l)];if(t)out[id]=t;});
-document.getElementById("o").textContent=JSON.stringify(out);
-</script>
