@@ -23,6 +23,6 @@ const ts=P.get("t").split("|");const j=await api("titles="+encodeURIComponent(ts
 const norm={};(j.query.normalized||[]).forEach(n=>norm[n.to]=n.from);const by={};
 for(const p of j.query.pages)by[norm[p.title]||p.title]=p.imageinfo?p.imageinfo[0].thumburl:"";
 const g=document.getElementById("g");let n=0;
-ts.forEach(t=>{const d=document.createElement("div");const im=new Image();im.onload=im.onerror=()=>{if(++n==ts.length)document.title="ready"};im.src=by[t]||"";d.appendChild(im);g.appendChild(d);});
+ts.forEach(t=>{const d=document.createElement("div");const im=new Image();let tries=0;im.onload=()=>{if(++n==ts.length)document.title="ready"};im.onerror=()=>{const u=im.src;const w=[960,800,640,500][tries++];if(w&&/\/\d+px-/.test(u)){im.src=u.replace(/\/\d+px-/,"/"+w+"px-")}else{if(++n==ts.length)document.title="ready"}};im.src=by[t]||"";d.appendChild(im);g.appendChild(d);});
 })();
 </script>
