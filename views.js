@@ -234,7 +234,7 @@
       ${!b.ready ? `<div class="callout"><h4>Lessons for this book are being added</h4><p>The chapters below show what you will study. Lessons will appear here in book order.</p></div>` : ""}
       ${b.chapters.map(ch => { const cl = ls.filter(l => l.ch === ch.n), ct = ts.filter(t => t.ch === ch.n); return `<div class="chap">
         <div class="chap-head"><span class="num">${ch.n}</span><h2 style="margin:0">${esc(ch.title)}</h2>${ch.pages ? `<span class="muted small">Book pages ${esc(ch.pages)}</span>` : ""}</div>
-        <div class="lessons">${cl.map(l => { const s = status(l.id); return `<a class="lcard" href="#${l.id}"><span class="n">Lesson ${l.ch}.${l.n}${l.pages ? " · pp. " + esc(l.pages) : ""}</span>
+        <div class="lessons">${cl.map(l => { const s = status(l.id); return `<a class="lcard has-thumb" href="#${l.id}">${lessonThumb(l)}<span class="n">Lesson ${l.ch}.${l.n}${l.pages ? " · pp. " + esc(l.pages) : ""}</span>
           <div><h4>${esc(l.title)}</h4><div class="eq">${esc(l.eq)}</div></div>
           <div class="foot"><span>${l.mins || 50} min</span>${s === "done" ? `<span class="chip done">✓ Done</span>` : s === "part" ? `<span class="chip part">In progress</span>` : `<span class="chip">Not started</span>`}</div></a>`; }).join("")}
           ${window.CHAPTERS[bid + "-" + ch.n] ? `<a class="lcard ko" href="#ko-${bid}-${ch.n}"><span class="n">Chapter ${ch.n} · Revision</span><div><h4>Knowledge organiser & chapter enquiry</h4><div class="eq">${esc(window.CHAPTERS[bid + "-" + ch.n].enquiry.q)}</div></div><div class="foot"><span>Summary · dates · people · terms</span>${window.Store.item("ko-" + bid + "-" + ch.n).done ? `<span class="chip done">✓ Enquiry written</span>` : `<span class="chip">Enquiry</span>`}</div></a>` : ""}
@@ -244,6 +244,18 @@
       ${ts.filter(t => !t.ch).map(t => `<div class="chap"><div class="chap-head"><span class="num">★</span><h2 style="margin:0">${esc(t.title)}</h2></div>
         <a class="lcard test" href="#${t.id}" style="max-width:420px"><span class="n">Full exam practice</span><div><h4>${esc(t.title)}</h4><div class="eq">${esc(t.blurb || "")}</div></div><div class="foot"><span>${t.mins} min</span></div></a></div>`).join("")}
       </div></section></main>` + foot();
+    if (window.MAP) window.MAP.hydrate(app);
+  }
+
+  // ---------------- LESSON THUMBNAILS ----------------
+  function lessonThumb(L) {
+    const t = (window.THUMBS || {})[L.id] || { book: 1 };
+    let inner;
+    if (t.img) inner = `<img src="${esc(t.img)}" alt="" loading="lazy" class="${t.pp ? "pp" : ""}" onerror="this.parentNode.classList.add('fb');this.remove()">`;
+    else if (t.art && window.ART) { try { inner = window.ART.scene(t.art, t.opt || undefined); } catch (e) { inner = ""; } }
+    else if (t.map && window.MAP) { const vs = [L.hook && L.hook.visual, L.hook && L.hook.visual2, ...(L.learn || []).flatMap(s => [s.v, s.v2])].filter(Boolean); const m = vs.find(v => v.t === "map"); inner = m ? window.MAP.placeholder(Object.assign({}, m, { title: null, legend: false, caption: null, ask: null })) : ""; }
+    if (!inner) inner = `<img src="photo-book-${esc(L.book)}.jpg" alt="" loading="lazy" class="bk">`;
+    return `<span class="lthumb ${t.map ? "is-map" : t.art ? "is-art" : t.pp ? "is-pp" : ""}" aria-hidden="true"><span class="lt-in">${inner}</span><b>${L.ch}.${L.n}</b></span>`;
   }
 
   // ---------------- KNOWLEDGE ORGANISER ----------------

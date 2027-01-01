@@ -912,3 +912,28 @@ body:not([data-book]),body[data-book=""]{--tone:#1c1622;--glow:rgba(229,143,122,
 /* loading screen: a hint of the painted dusk */
 .boot{position:relative;overflow:hidden}
 .boot::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;opacity:.55;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(229,143,122,.35) 40%,rgba(111,143,138,.45) 70%,rgba(63,93,99,.6))}
+
+/* ===================== lesson card thumbnails ===================== */
+.lcard.has-thumb{grid-template-columns:76px 1fr;grid-template-rows:auto 1fr auto;column-gap:16px}
+.lcard.has-thumb>.lthumb{grid-row:1/3;grid-column:1}
+.lcard.has-thumb>.n,.lcard.has-thumb>div:not(.foot){grid-column:2}
+.lcard.has-thumb>.foot{grid-column:1/-1}
+.lthumb{position:relative;width:76px;height:76px;overflow:hidden;border-radius:50%;background:var(--tone,#1c1622);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 70%,transparent),0 0 0 3px var(--card),0 0 0 4px rgba(185,139,60,.45),0 10px 20px -10px rgba(0,0,0,.6);transition:transform .35s}
+.lcard:hover .lthumb{transform:scale(1.06) rotate(-2deg)}
+.lthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.lthumb img.pp{object-position:center 22%;filter:sepia(.25) contrast(1.05)}
+.lthumb svg{position:absolute;top:50%;left:50%;height:120%;width:auto;min-width:100%;transform:translate(-50%,-50%)}
+.lthumb.is-art svg{height:100%;min-width:200%}
+.lthumb.is-map{background:#d9d2c3}
+.lthumb.is-map figure{margin:0;position:absolute;inset:0}
+.lthumb.is-map .mapbox{position:absolute;inset:0;min-height:0!important;height:100%;border:0;border-radius:0;background:none}
+.lthumb.is-map .mapbox svg{height:150%}
+.lthumb.is-map .maploading,.lthumb .legend,.lthumb figcaption,.lthumb h4{display:none!important}
+.lthumb.fb{background:center/cover url(photo-book-ussr.jpg)}
+.lthumb b{position:absolute;right:2px;bottom:2px;min-width:26px;height:20px;padding:0 5px;border-radius:10px;display:grid;place-items:center;font:700 10.5px var(--body);color:#f7f1e6;background:rgba(16,10,20,.82);box-shadow:0 0 0 1px rgba(233,184,114,.5)}
+@media(max-width:560px){.lcard.has-thumb{grid-template-columns:60px 1fr}.lthumb{width:60px;height:60px}}
+
+.lthumb{overflow:visible!important}
+.lt-in{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:inherit}
+.lthumb b{right:-6px!important;bottom:-4px!important}
