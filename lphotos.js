@@ -216,6 +216,414 @@ window.LPHOTOS = {
 "lic": "CC BY-SA 3.0",
 "credit": "Przemek Pietrak"
 },
+"un-1-1": {
+"src": "lp/un-1-1.jpg",
+"title": "The Paris Peace Conference opens, January 1919",
+"caption": "The Covenant of the League was written into the peace treaties. Wilson hoped collective security would prevent another war.",
+"ask": "Which country, whose president proposed the League, never joined it?",
+"lic": "CC BY-SA 4.0",
+"credit": "Unknown photographer"
+},
+"un-1-2": {
+"src": "lp/un-1-2.jpg",
+"title": "Palais Wilson, Geneva",
+"caption": "The League's first headquarters from 1920, named after Woodrow Wilson. Its Secretariat ran the League day to day.",
+"ask": "Why was a neutral country like Switzerland chosen for the League's home?",
+"lic": "CC BY-SA 3.0",
+"credit": "Romano1246"
+},
+"un-1-3": {
+"src": "lp/un-1-3.jpg",
+"title": "Mariehamn, the Åland Islands",
+"caption": "The League awarded the islands to Finland in 1921, with protection for the Swedish-speaking people. Both sides accepted it. Note the Åland flag.",
+"ask": "Why did this dispute suit the League so well?",
+"lic": "CC BY-SA 3.0",
+"credit": "Metallyza"
+},
+"un-1-4": {
+"src": "lp/un-1-4.jpg",
+"title": "Greek refugees at Smyrna, 1922",
+"caption": "The League's Refugee Organisation, led by Nansen, helped more than a million people displaced after the war.",
+"ask": "Why is the League's refugee work often seen as a real success?",
+"lic": "Public domain",
+"credit": "Unknown photographer"
+},
+"un-2-1": {
+"src": "lp/un-2-1.jpg",
+"title": "The railway at Mukden, 1931",
+"caption": "Japan claimed Chinese soldiers had blown up this track and invaded Manchuria. The League's Lytton Report took a year; Japan simply left the League.",
+"ask": "Why was the League unable to stop Japan?",
+"lic": "Public domain",
+"credit": "Unknown photographer"
+},
+"un-2-2": {
+"src": "lp/un-2-2.jpg",
+"title": "Ethiopian soldiers, 1935",
+"caption": "Abyssinia's army faced a modern Italian invasion with tanks, planes and poison gas. League sanctions left out oil.",
+"ask": "Why did Britain and France not block oil or close the Suez Canal?",
+"lic": "CC BY 4.0",
+"credit": "Unknown photographer"
+},
+"un-2-3": {
+"src": "lp/un-2-3.jpg",
+"title": "The Palais des Nations, Geneva",
+"caption": "The League's grand new home was finished in 1936, just as it was failing to stop the dictators. It is now the UN's European office.",
+"ask": "What is ironic about the timing of this building?",
+"lic": "CC BY 4.0",
+"credit": "Comet Photo AG (Zürich)"
+},
+"un-2-4": {
+"src": "lp/un-2-4.jpg",
+"title": "The League's malaria commission in Palestine, 1925",
+"caption": "Health experts on a field visit. The Health Organisation fought diseases such as malaria and leprosy and later led to the WHO.",
+"ask": "Why did the League's agencies survive when the League itself did not?",
+"lic": "CC BY-SA 3.0",
+"credit": "Unknown photographer"
+},
+"un-3-1": {
+"src": "lp/un-3-1.jpg",
+"title": "The War Memorial Veterans Building, San Francisco",
+"caption": "The UN Charter was signed here on 26 June 1945 after a conference of 50 nations in the neighbouring opera house.",
+"ask": "How did leaders try to avoid repeating the League's weaknesses?",
+"lic": "CC BY-SA 2.0",
+"credit": "Ken Lund"
+},
+"un-3-2": {
+"src": "lp/un-3-2.jpg",
+"title": "The UN Security Council chamber",
+"caption": "Five permanent members each hold a veto. This gives great powers a reason to stay in, but one veto can block action.",
+"ask": "Why was the veto seen as necessary, and why is it a problem?",
+"lic": "CC BY 4.0",
+"credit": "Jdforrester"
+},
+"un-3-3": {
+"src": "lp/un-3-3.jpg",
+"title": "Children read the Universal Declaration of Human Rights",
+"caption": "The Declaration was adopted in 1948 with Eleanor Roosevelt's help. It set out rights for all people, though it could not be enforced.",
+"ask": "What is the value of a declaration that cannot be enforced?",
+"lic": "Public domain",
+"credit": "United Nations"
+},
+"un-3-4": {
+"src": "lp/un-3-4.jpg",
+"title": "Jerusalem, 1948",
+"caption": "The UN's 1947 partition plan was followed by war. UN mediator Count Bernadotte was assassinated, but Ralph Bunche arranged the 1949 armistices.",
+"ask": "Why was Jerusalem especially difficult to divide?",
+"lic": "Public domain",
+"credit": "Aviva Rabinovich"
+},
+"un-3-5": {
+"src": "lp/un-3-5.jpg",
+"title": "Marines scale the sea wall at Inchon, 1950",
+"caption": "The landing at Inchon turned the Korean War. The UN could act because the USSR was boycotting the Security Council.",
+"ask": "Why was the Soviet absence so important?",
+"lic": "Public domain",
+"credit": "US Marine Corps"
+},
+"un-3-6": {
+"src": "lp/un-3-6.jpg",
+"title": "Irish troops of ONUC, the Congo",
+"caption": "UN forces in the Congo (1960–64) were the largest UN operation of the time. Secretary-General Hammarskjöld died in a plane crash there.",
+"ask": "What made the Congo mission so much harder than earlier ones?",
+"lic": "CC BY 2.0",
+"credit": "Irish Defence Forces"
+},
+"un-4-1": {
+"src": "lp/un-4-1.jpg",
+"title": "UNEF soldiers in the Sinai, 1957",
+"caption": "Peacekeepers from the UN Emergency Force patrolled between Egypt and Israel until Egypt asked them to leave in 1967, just before war broke out.",
+"ask": "What does this show about peacekeepers needing the host country's consent?",
+"lic": "Public domain",
+"credit": "Israel Government Press Office"
+},
+"un-4-2": {
+"src": "lp/un-4-2.jpg",
+"title": "UN blue barrels on the Blue Line, Lebanon",
+"caption": "UNIFIL has been in southern Lebanon since 1978. It could not stop the Israeli invasion of 1982 or the fighting of the civil war.",
+"ask": "Can peacekeepers keep a peace that the two sides do not want?",
+"lic": "CC BY-SA 4.0",
+"credit": "UNIFIL"
+},
+"un-4-3": {
+"src": "lp/un-4-3.jpg",
+"title": "A UNTAG vehicle in Namibia",
+"caption": "UN forces supervised Namibia's first free elections in 1989, leading to independence from South Africa in 1990.",
+"ask": "Why is Namibia often seen as one of the UN's clearest successes?",
+"lic": "CC BY-SA 3.0",
+"credit": "Ernmuhl"
+},
+"un-4-4": {
+"src": "lp/un-4-4.jpg",
+"title": "Smallpox vaccine",
+"caption": "A WHO campaign from 1967 wiped smallpox out completely by 1980, even during the Cold War.",
+"ask": "Why could the agencies succeed where the Security Council was stuck?",
+"lic": "Public domain",
+"credit": "James Gathany / CDC"
+},
+"un-5-1": {
+"src": "lp/un-5-1.jpg",
+"title": "Burning oil wells in Kuwait, 1991",
+"caption": "Iraqi forces set fire to hundreds of wells as they retreated. The Security Council authorised a US-led coalition to free Kuwait.",
+"ask": "Why could the UN act in 1991 when it had been blocked during the Cold War?",
+"lic": "Public domain",
+"credit": "United States Army"
+},
+"un-5-2": {
+"src": "lp/un-5-2.jpg",
+"title": "US tanks in Baghdad, 2003",
+"caption": "The USA and Britain invaded Iraq without a new Security Council resolution. Secretary-General Kofi Annan later called the war illegal.",
+"ask": "What did the Iraq War show about the UN's power over its strongest members?",
+"lic": "Public domain",
+"credit": "TSgt John L. Houghton Jr., USAF"
+},
+"un-5-3": {
+"src": "lp/un-5-3.jpg",
+"title": "A UN lorry at the Srebrenica memorial",
+"caption": "Dutch UN troops could not protect the 'safe area' of Srebrenica in 1995. Over 8,000 Bosniak men and boys were murdered.",
+"ask": "What went wrong with the idea of UN 'safe areas'?",
+"lic": "CC0",
+"credit": "Duesseljan"
+},
+"un-5-4": {
+"src": "lp/un-5-4.jpg",
+"title": "US troops during UNOSOM II, Somalia, 1993",
+"caption": "After US soldiers were killed in Mogadishu, the USA pulled out and the mission collapsed. The UN then had more success in Mozambique.",
+"ask": "How did events in Somalia affect the UN's response to Rwanda in 1994?",
+"lic": "Public domain",
+"credit": "SGT G. Robinson"
+},
+"un-5-5": {
+"src": "lp/un-5-5.jpg",
+"title": "A Darfur refugee camp in Chad",
+"caption": "Millions fled the fighting in Darfur. The UN and African Union sent a joint force in 2007, and South Sudan became independent in 2011.",
+"ask": "Why was the UN slow to act in Darfur?",
+"lic": "CC BY 2.0",
+"credit": "Mark Knobil"
+},
+"un-5-6": {
+"src": "lp/un-5-6.jpg",
+"title": "UN Headquarters, New York",
+"caption": "By 2011 the UN had 193 members and many agencies, but faced terrorism, tight budgets and a divided Security Council.",
+"ask": "What are the biggest obstacles to the UN's success today?",
+"lic": "CC BY 4.0",
+"credit": "Jakub Hałun"
+},
+"un-5-7": {
+"src": "lp/un-5-7.jpg",
+"title": "'Broken Chair', outside the UN in Geneva",
+"caption": "A giant chair with a snapped leg, a protest against landmines and cluster bombs. It faces the UN's European headquarters.",
+"ask": "What message does the chair send to the diplomats who walk past it?",
+"lic": "CC BY-SA 4.0",
+"credit": "Mike Peel"
+},
+"usa-1-1": {
+"src": "lp/usa-1-1.jpg",
+"title": "The 369th Infantry returns to New York, 1919",
+"caption": "The 'Harlem Hellfighters' parade up Fifth Avenue. The USA came out of the war as the world's richest nation, having lent and sold huge amounts to the Allies.",
+"ask": "These soldiers fought for democracy abroad. What did many of them face at home?",
+"lic": "Public domain",
+"credit": "Underwood & Underwood"
+},
+"usa-1-2": {
+"src": "lp/usa-1-2.jpg",
+"title": "Ford's assembly line, 1913",
+"caption": "Workers add parts as the line moves past them. Mass production cut the price of a Model T from about $850 to under $300.",
+"ask": "How did the moving line change the cost of goods and the nature of work?",
+"lic": "Public domain",
+"credit": "Unknown photographer"
+},
+"usa-1-3": {
+"src": "lp/usa-1-3.jpg",
+"title": "The Colonial Theater at night, 1921",
+"caption": "Electric signs lit up new 'picture palaces' across America. By the late 1920s around 100 million cinema tickets were sold each week.",
+"ask": "Why did cinema spread so fast in the 1920s?",
+"lic": "Public domain",
+"credit": "Unknown photographer"
+},
+"usa-1-4": {
+"src": "lp/usa-1-4.jpg",
+"title": "Dancing the Charleston at the Capitol",
+"caption": "Two young women dance the Charleston on a wall near the US Capitol. Flappers' short skirts, bobbed hair and dancing shocked older Americans.",
+"ask": "Why might a photo like this upset conservative Americans?",
+"lic": "Public domain",
+"credit": "National Photo Company"
+},
+"usa-1-5": {
+"src": "lp/usa-1-5.jpg",
+"title": "A coal mine, Washington state, about 1927",
+"caption": "Older industries such as coal and textiles struggled in the boom as oil, electricity and new fabrics took over. Farmers also suffered from falling prices.",
+"ask": "Who was left out of the 1920s boom, and why?",
+"lic": "Public domain",
+"credit": "Webster & Stevens"
+},
+"usa-2-1": {
+"src": "lp/usa-2-1.jpg",
+"title": "Arriving at Ellis Island",
+"caption": "Immigrants walk in carrying their belongings. Quota laws in 1921 and 1924 cut immigration sharply, especially from southern and eastern Europe.",
+"ask": "Which immigrants did the quota laws try to keep out, and why?",
+"lic": "Public domain",
+"credit": "Bain News Service"
+},
+"usa-2-2": {
+"src": "lp/usa-2-2.jpg",
+"title": "Wall Street after the bombing, September 1920",
+"caption": "A bomb in a horse-drawn cart killed 38 people outside J. P. Morgan's bank. Attacks like this fed fears of communists and anarchists.",
+"ask": "How did events like this help explain the Red Scare?",
+"lic": "Public domain",
+"credit": "Unknown photographer"
+},
+"usa-2-3": {
+"src": "lp/usa-2-3.jpg",
+"title": "'Save Sacco and Vanzetti!' protest, London",
+"caption": "Protests took place around the world before their execution in 1927. Many believed the two Italian anarchists were convicted because of who they were, not the evidence.",
+"ask": "Why did this case become famous far beyond the USA?",
+"lic": "Public domain",
+"credit": "Unknown photographer"
+},
+"usa-2-4": {
+"src": "lp/usa-2-4.jpg",
+"title": "Three women in Harlem, about 1925",
+"caption": "The Harlem Renaissance brought Black writers, artists and musicians national fame. In the South, segregation and Jim Crow laws continued.",
+"ask": "How could the 1920s be a time of both opportunity and oppression for Black Americans?",
+"lic": "CC BY-SA 4.0",
+"credit": "Unknown photographer"
+},
+"usa-2-5": {
+"src": "lp/usa-2-5.jpg",
+"title": "A Ku Klux Klan march in Washington, D.C., 1920s",
+"caption": "Thousands of Klansmen marched openly past the Capitol. The Klan claimed millions of members by the mid-1920s.",
+"ask": "What does it tell you that the Klan could march in public in the capital?",
+"lic": "Public domain",
+"credit": "National Photo Company"
+},
+"usa-2-6": {
+"src": "lp/usa-2-6.jpg",
+"title": "Rhea County Courthouse, Dayton, Tennessee",
+"caption": "The 'Monkey Trial' of teacher John Scopes took place here in 1925. He was fined for teaching evolution, but the trial made the law look foolish.",
+"ask": "Why did a small-town trial attract reporters from across the nation?",
+"lic": "CC BY-SA 4.0",
+"credit": "HrAtsuo"
+},
+"usa-2-7": {
+"src": "lp/usa-2-7.jpg",
+"title": "Pouring away liquor in New York",
+"caption": "Agents tip confiscated alcohol into a sewer during Prohibition. Despite raids like this, illegal speakeasies and gangsters thrived.",
+"ask": "Why did Prohibition fail, even with raids like this?",
+"lic": "Public domain",
+"credit": "Library of Congress"
+},
+"usa-3-1": {
+"src": "lp/usa-3-1.jpg",
+"title": "Crowds on Wall Street, October 1929",
+"caption": "Anxious crowds gather outside the Stock Exchange during the Crash. Shares bought on credit ('on the margin') became worthless.",
+"ask": "Why did buying shares with borrowed money make the Crash so much worse?",
+"lic": "Public domain",
+"credit": "US government"
+},
+"usa-3-2": {
+"src": "lp/usa-3-2.jpg",
+"title": "A run on a bank, Michigan, 1933",
+"caption": "Depositors crowd a bank to withdraw their savings. Thousands of banks failed, taking people's money with them.",
+"ask": "Why could a rumour alone make a bank collapse?",
+"lic": "Public domain",
+"credit": "Unknown photographer"
+},
+"usa-3-3": {
+"src": "lp/usa-3-3.jpg",
+"title": "A dust storm, Texas Panhandle, 1936",
+"caption": "Photographed by Arthur Rothstein. Drought and over-farming turned the Great Plains into a Dust Bowl and drove families west.",
+"ask": "How did human choices as well as nature cause the Dust Bowl?",
+"lic": "Public domain",
+"credit": "Arthur Rothstein"
+},
+"usa-3-4": {
+"src": "lp/usa-3-4.jpg",
+"title": "A Hooverville in Seattle, 1933",
+"caption": "Shacks built by unemployed people on waste ground. The name mocked President Hoover, whom many blamed for the Depression.",
+"ask": "What does the city skyline behind the shacks suggest?",
+"lic": "CC BY 2.0",
+"credit": "Seattle Municipal Archives"
+},
+"usa-3-5": {
+"src": "lp/usa-3-5.jpg",
+"title": "Hoover Dam intake towers",
+"caption": "Hoover backed big public works like this dam, begun in 1931. Critics said he still did too little, too late, for ordinary people.",
+"ask": "Does this dam challenge the idea that Hoover did nothing?",
+"lic": "CC BY-SA 4.0",
+"credit": "Dietmar Rabich"
+},
+"usa-4-1": {
+"src": "lp/usa-4-1.jpg",
+"title": "Roosevelt's first inauguration, March 1933",
+"caption": "Huge crowds at the Capitol heard Roosevelt say 'the only thing we have to fear is fear itself.'",
+"ask": "Why did people need to hear a confident message in March 1933?",
+"lic": "Public domain",
+"credit": "Architect of the Capitol"
+},
+"usa-4-2": {
+"src": "lp/usa-4-2.jpg",
+"title": "A newspaper notice during the Bank Holiday, 1933",
+"caption": "Roosevelt closed every bank, then reopened only the sound ones. People trusted them again and deposits flowed back.",
+"ask": "What is this notice trying to reassure people about?",
+"lic": "Public domain",
+"credit": "Unknown photographer"
+},
+"usa-4-3": {
+"src": "lp/usa-4-3.jpg",
+"title": "CCC workers planting willows",
+"caption": "The Civilian Conservation Corps gave young men work planting trees and stopping soil erosion. Most of their wages were sent home to their families.",
+"ask": "How did the CCC help both the land and the unemployed?",
+"lic": "Public domain",
+"credit": "National Archives (NARA)"
+},
+"usa-4-4": {
+"src": "lp/usa-4-4.jpg",
+"title": "A WPA crafts class",
+"caption": "The Works Progress Administration employed millions, from builders to artists and teachers, from 1935.",
+"ask": "Why did the WPA pay people to teach and make art, not just build roads?",
+"lic": "Public domain",
+"credit": "FDR Library"
+},
+"usa-4-5": {
+"src": "lp/usa-4-5.jpg",
+"title": "Bringing electricity to rural Alabama, 1935",
+"caption": "Linemen put up power lines. In 1935 only about one in ten farms had electricity; the REA and TVA changed that.",
+"ask": "How would electricity change daily life on a farm?",
+"lic": "CC BY 2.0",
+"credit": "TVA"
+},
+"usa-5-1": {
+"src": "lp/usa-5-1.jpg",
+"title": "The US Supreme Court",
+"caption": "In 1935–36 the Court struck down key New Deal laws. Roosevelt's plan to add more judges was attacked as 'court packing'.",
+"ask": "Why did many people, even supporters, oppose Roosevelt's court plan?",
+"lic": "CC BY-SA 3.0",
+"credit": "Kjetil Ree"
+},
+"usa-5-2": {
+"src": "lp/usa-5-2.jpg",
+"title": "'New Deal Lexicon' cartoon",
+"caption": "Vaughn Shoemaker mocks the 'alphabet soup' of New Deal agencies. Republicans and business leaders said the government was growing too big.",
+"ask": "What is the cartoonist saying about the New Deal?",
+"lic": "Public domain",
+"credit": "Vaughn Shoemaker"
+},
+"usa-5-3": {
+"src": "lp/usa-5-3.jpg",
+"title": "A supporter of the Townsend Plan",
+"caption": "Photographed by Arthur Rothstein. Dr Townsend proposed $200 a month for every American over 60, which was very popular with the elderly.",
+"ask": "Why were plans like this a threat to Roosevelt?",
+"lic": "Public domain",
+"credit": "Arthur Rothstein"
+},
+"usa-5-4": {
+"src": "lp/usa-5-4.jpg",
+"title": "A Liberty ship leaves the yard, 1942",
+"caption": "Wartime shipbuilding and arms production finally ended mass unemployment. Some historians say the war, not the New Deal, ended the Depression.",
+"ask": "What does this photo suggest about why unemployment fell after 1941?",
+"lic": "Public domain",
+"credit": "US Navy"
+},
 "ussr-1-1": {
 "src": "lp/ussr-1-1.jpg",
 "title": "Sukharev Market, Moscow, 1924",
