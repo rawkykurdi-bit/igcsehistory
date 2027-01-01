@@ -30,17 +30,19 @@ window.APP_CONFIG = {
         collection "teachers" — see README.) */
   teacherEmails: ["rawkykurdi@gmail.com"],
 
-  /* 3) CLASS CODES — students need the code for their year group
-        to create an account. Change these each year. */
+  /* 3) OPEN SIGN-UP — true: anyone can create an account by choosing
+        their year group, no code needed. false: a class code is required. */
+  openSignup: true,
+
+  /* CLASS CODES — only used if openSignup is false. */
   classCodes: {
     y10: ["Y10-HISTORY", "BIS-HX10-K7Q"],
     y11: ["Y11-HISTORY", "BIS-HX11-M4R"]
   },
 
-  /* GUEST CODES — let someone try the app with just a code, no account.
-     Their work is saved on their own device only and does not appear
-     in your dashboard. Change or delete these to stop guest access. */
-  guestCodes: { y10: "GUEST-Y10", y11: "GUEST-Y11" },
+  /* GUEST CODES — set to e.g. { y10: "GUEST-Y10", y11: "GUEST-Y11" } to let
+     people try the app without an account (work saved on their device only). */
+  guestCodes: null,
 
   /* Demo mode only: code that turns a demo account into a teacher. */
   demoTeacherCode: "TEACHER-DEMO"

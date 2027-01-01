@@ -3,13 +3,13 @@
   const { esc, paras } = window.V;
   const C = window.COURSE;
   const $ = (s, r = document) => r.querySelector(s);
-  let state = { year: "y10", book: "ussr", data: null };
+  let state = { year: "y10", book: "ussr", data: null, assign: [], open: null, form: false };
 
   async function dashboard(app) {
     if (!window.Store.isTeacher()) { location.hash = "#home"; return; }
     document.body.dataset.book = "";
     app.innerHTML = window.Views.topbar([["Teacher dashboard"]]) + `<main>
-      <section class="hero" style="padding-bottom:30px"><div class="wrap" style="grid-template-columns:1fr"><div><div class="kicker">Teacher dashboard</div><h1>Class progress</h1>
+      <section class="hero tx" style="padding-bottom:30px"><div class="wrap" style="grid-template-columns:1fr"><div><div class="kicker">Teacher dashboard</div><h1>Class progress</h1>
       <p class="lead">See who has done what, spot the lessons the class found hard, read students' answers and give feedback.</p></div></div></section>
       <section class="band"><div class="wrap">
         <div class="filters">
@@ -18,6 +18,8 @@
           <button class="btn sm ghost" data-act="reload">Refresh</button>
           <button class="btn sm ghost" data-act="csv">Export CSV</button>
         </div>
+        <div id="today"></div>
+        <div id="assign"></div>
         <div id="dash"><p class="muted">Loading students…</p></div>
       </div></section></main>` + window.Views.foot();
     const fillBooks = () => { const y = C.years.find(x => x.id === state.year); if (!y.books.includes(state.book)) state.book = y.books[0]; $("#f-book").innerHTML = y.books.map(b => `<option value="${b}" ${b === state.book ? "selected" : ""}>${esc(C.books[b].short)}</option>`).join(""); };
@@ -27,7 +29,12 @@
     app.onclick = e => {
       if (e.target.closest("[data-act=reload]")) load();
       if (e.target.closest("[data-act=csv]")) csv();
-      const c = e.target.closest("[data-cell]"); if (c) openWork(c.dataset.uid, c.dataset.cell);
+      const c = e.target.closest("[data-cell]"); if (c) { openWork(c.dataset.uid, c.dataset.cell); return; }
+      if (e.target.closest("[data-act=newa]")) { state.form = !state.form; drawAssign(); }
+      if (e.target.closest("[data-act=cancela]")) { state.form = false; drawAssign(); }
+      if (e.target.closest("[data-act=savea]")) saveAssign();
+      const del = e.target.closest("[data-dela]"); if (del) delAssign(del.dataset.dela);
+      const op = e.target.closest("[data-opena]"); if (op) { state.open = state.open === op.dataset.opena ? null : op.dataset.opena; drawAssign(); }
     };
     load();
   }
@@ -38,7 +45,8 @@
       const studs = (await window.Store.students()).filter(s => s.year === state.year).sort((a, b) => a.name.localeCompare(b.name));
       const items = await Promise.all(studs.map(s => window.Store.itemsFor(s.uid).catch(() => ({}))));
       state.data = studs.map((s, i) => ({ s, items: items[i] }));
-      draw();
+      state.assign = await window.Store.assignments(state.year);
+      draw(); drawToday(); drawAssign();
     } catch (e) { $("#dash").innerHTML = `<div class="fb bad">Couldn't load students: ${esc(e.message)}. Check the Firestore rules in the README.</div>`; }
   }
 
@@ -54,7 +62,7 @@
   function draw() {
     const d = state.data; if (!d) return;
     const cs = cols(), b = C.books[state.book];
-    if (!d.length) { $("#dash").innerHTML = `<div class="callout"><h4>No students yet</h4><p>Students appear here once they create an account with the ${esc(state.year === "y10" ? "Year 10" : "Year 11")} class code <b>${esc([].concat(window.APP_CONFIG.classCodes[state.year])[0])}</b>.${window.Store.mode === "demo" ? " In demo mode you only see accounts made on this device." : ""}</p></div>`; return; }
+    if (!d.length) { $("#dash").innerHTML = `<div class="callout"><h4>No students yet</h4><p>Students appear here once they create an account and choose ${esc(state.year === "y10" ? "Year 10" : "Year 11")}.${window.Store.mode === "demo" ? " In demo mode you only see accounts made on this device." : ""}</p></div>`; return; }
     if (!cs.length) { $("#dash").innerHTML = `<div class="callout"><h4>${esc(b.short)}: lessons coming soon</h4><p>Pick another book to see progress.</p></div>`; return; }
     const lessonCols = cs.filter(c => c.kind === "lesson");
     const doneCount = r => lessonCols.filter(c => r.items[c.id] && r.items[c.id].complete).length;
@@ -117,10 +125,72 @@
     };
   }
 
+
+  // ---------- daily activity ----------
+  const lastActive = items => Math.max(0, ...Object.values(items || {}).map(x => x.updated || 0));
+  const ago = ts => { if (!ts) return "never"; const d = Math.floor((Date.now() - ts) / 864e5); if (d <= 0) { const h = Math.floor((Date.now() - ts) / 36e5); return h <= 0 ? "just now" : h + " h ago"; } return d === 1 ? "yesterday" : d + " days ago"; };
+  function drawToday() {
+    const d = state.data || [], box = $("#today"); if (!box) return;
+    if (!d.length) { box.innerHTML = ""; return; }
+    const start = new Date(); start.setHours(0, 0, 0, 0);
+    const rows = d.map(r => { const la = lastActive(r.items); const today = Object.values(r.items).filter(x => (x.updated || 0) >= start.getTime());
+      const doneToday = Object.entries(r.items).filter(([, x]) => (x.completedAt || 0) >= start.getTime()).length; return { r, la, today: today.length, doneToday }; });
+    const active = rows.filter(x => x.la >= start.getTime()).sort((a, b) => b.la - a.la);
+    const idle = rows.filter(x => x.la < Date.now() - 7 * 864e5).sort((a, b) => a.la - b.la);
+    box.innerHTML = `<div class="today"><div class="box"><h4>Active today <span class="pill">${active.length}/${d.length}</span></h4>${active.length ? active.map(x => `<p><b>${esc(x.r.s.name)}</b> <span class="small muted">· ${ago(x.la)} · ${x.today} item${x.today === 1 ? "" : "s"} worked on${x.doneToday ? ` · ${x.doneToday} completed` : ""}</span></p>`).join("") : `<p class="muted small">No one yet today.</p>`}</div>
+      <div class="box"><h4>Not active for 7+ days <span class="pill warn">${idle.length}</span></h4>${idle.length ? idle.map(x => `<p><b>${esc(x.r.s.name)}</b> <span class="small muted">· last active ${ago(x.la)}</span></p>`).join("") : `<p class="muted small">Everyone has worked this week.</p>`}</div></div>`;
+  }
+
+  // ---------- assignments ----------
+  const V2 = () => window.Views;
+  function itemOptions() {
+    const y = C.years.find(x => x.id === state.year);
+    return y.books.map(b => `<optgroup label="${esc(C.books[b].short)}">${V2().bookLessons(b).map(l => `<option value="${esc(l.id)}">Lesson ${l.ch}.${l.n}: ${esc(l.title)}</option>`).join("")}${V2().bookTests(b).map(x => `<option value="${esc(x.id)}">${esc(x.title)}</option>`).join("")}</optgroup>`).join("");
+  }
+  function statusFor(r, a) {
+    const rec = r.items[a.item] || {}, done = V2().assignDone(rec, a);
+    if (done) { const at = rec.completedAt || rec.updated || 0; const late = at && at > new Date(a.due + "T23:59:59").getTime(); return { k: late ? "late" : "done", t: late ? "Done late" : "Done", at }; }
+    if (Object.keys(rec).length) return { k: "started", t: "Started" };
+    return { k: V2().daysTo(a.due) < 0 ? "missing" : "none", t: V2().daysTo(a.due) < 0 ? "Missing" : "Not started" };
+  }
+  function drawAssign() {
+    const box = $("#assign"); if (!box) return;
+    const d = state.data || [], list = state.assign || [];
+    const inWeek = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+    box.innerHTML = `<div class="asg"><div class="asg-head"><h2>Assignments</h2><button class="btn sm" data-act="newa">${state.form ? "Close" : "+ New assignment"}</button></div>
+      ${state.form ? `<div class="box asg-form">
+        <label class="f">Lesson or test<select id="a-item">${itemOptions()}</select></label>
+        <label class="f">Due date<input type="date" id="a-due" value="${inWeek}"></label>
+        <label class="f asg-note">Note for students (optional)<input id="a-note" placeholder="e.g. Finish the exam question too"></label>
+        <div class="asg-btns"><button class="btn" data-act="savea">Set assignment</button><button class="btn ghost" data-act="cancela">Cancel</button></div></div>` : ""}
+      ${list.length ? `<div class="asg-list">${list.map(a => { const t = V2().assignTitle(a); const st = d.map(r => ({ r, s: statusFor(r, a) }));
+        const n = k => st.filter(x => k.includes(x.s.k)).length; const dn = V2().daysTo(a.due);
+        return `<div class="asg-item ${dn < 0 ? "past" : ""}"><button class="asg-row" data-opena="${esc(a.id)}" aria-expanded="${state.open === a.id}">
+          <span class="asg-due"><b>${esc(V2().fmtDue(a.due))}</b><small>${dn < 0 ? "closed" : dn === 0 ? "due today" : "in " + dn + " day" + (dn === 1 ? "" : "s")}</small></span>
+          <span class="asg-t"><small>${esc(t.book)}</small><b>${esc(t.title)}</b>${a.note ? `<i>${esc(a.note)}</i>` : ""}</span>
+          <span class="asg-bar" title="${n(["done", "late"])} of ${d.length} done"><i style="width:${d.length ? n(["done", "late"]) / d.length * 100 : 0}%"></i></span>
+          <span class="asg-n"><b>${n(["done", "late"])}/${d.length}</b><small>done</small></span></button>
+          ${state.open === a.id ? `<div class="asg-detail"><div class="asg-counts"><span class="s-done">${n(["done"])} on time</span><span class="s-late">${n(["late"])} late</span><span class="s-started">${n(["started"])} started</span><span class="s-none">${n(["none", "missing"])} not started</span></div>
+            <table class="asg-tbl"><tbody>${st.sort((p, q) => ["missing", "none", "started", "late", "done"].indexOf(p.s.k) - ["missing", "none", "started", "late", "done"].indexOf(q.s.k)).map(x => `<tr><td>${esc(x.r.s.name)}</td><td><span class="tag s-${x.s.k}">${esc(x.s.t)}</span></td><td class="small muted">${x.s.at ? new Date(x.s.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""}</td><td><button class="btn sm ghost" data-uid="${esc(x.r.s.uid)}" data-cell="${esc(a.item)}">View work</button></td></tr>`).join("")}</tbody></table>
+            <button class="btn sm ghost" data-dela="${esc(a.id)}">Delete assignment</button></div>` : ""}</div>`; }).join("")}</div>`
+        : (state.form ? "" : `<p class="muted">No assignments yet for ${esc(state.year === "y10" ? "Year 10" : "Year 11")}. Set one and students will see it on their home page with the due date.</p>`)}</div>`;
+  }
+  async function saveAssign() {
+    const item = $("#a-item").value, due = $("#a-due").value, note = $("#a-note").value.trim();
+    if (!item || !due) { window.App.toast("Choose a lesson and a due date."); return; }
+    try { const a = await window.Store.saveAssignment({ year: state.year, item, due, note, created: Date.now() }); state.assign.push(a); state.assign.sort((p, q) => p.due.localeCompare(q.due)); state.form = false; state.open = a.id; drawAssign(); window.App.toast("Assignment set. Students will see it on their home page."); }
+    catch (e) { window.App.toast("Couldn't save: " + e.message + ". Have you updated the Firestore rules?"); }
+  }
+  async function delAssign(id) {
+    if (!confirm("Delete this assignment? Students' work is kept.")) return;
+    try { await window.Store.deleteAssignment(id); state.assign = state.assign.filter(a => a.id !== id); state.open = null; drawAssign(); }
+    catch (e) { window.App.toast("Couldn't delete: " + e.message); }
+  }
+
   function csv() {
     const d = state.data || [], cs = cols();
-    const head = ["Student", "Email", ...cs.map(c => c.label)];
-    const lines = [head, ...d.map(r => [r.s.name, r.s.email, ...cs.map(c => { const it = r.items[c.id]; if (!it) return ""; const q = c.kind === "test" ? it.quiz : it.check; return (it.complete ? "done" : "started") + (q && q.done ? " " + q.score + "/" + q.total : ""); })])];
+    const head = ["Student", "Email", "Last active", ...cs.map(c => c.label)];
+    const lines = [head, ...d.map(r => [r.s.name, r.s.email, lastActive(r.items) ? new Date(lastActive(r.items)).toLocaleString("en-GB") : "never", ...cs.map(c => { const it = r.items[c.id]; if (!it) return ""; const q = c.kind === "test" ? it.quiz : it.check; return (it.complete ? "done" : "started") + (q && q.done ? " " + q.score + "/" + q.total : ""); })])];
     const text = lines.map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
     try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = `progress-${state.year}-${state.book}.csv`; a.click(); } catch {}
     try { navigator.clipboard.writeText(text).then(() => window.App.toast("CSV downloaded and copied to clipboard.")).catch(() => window.App.toast("CSV downloaded.")); } catch { window.App.toast("CSV downloaded."); }

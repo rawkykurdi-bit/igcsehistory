@@ -28,6 +28,12 @@ service cloud.firestore {
       allow write: if (signedIn() && request.auth.uid == uid && !touchesFeedback()) || isTeacher();
     }
 
+    // Assignments: every signed-in student can read them; only teachers set them
+    match /assignments/{id} {
+      allow read: if signedIn();
+      allow write: if isTeacher();
+    }
+
     // Teacher list: managed only in the Firebase console
     match /teachers/{email} {
       allow read, write: if false;

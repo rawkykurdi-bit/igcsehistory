@@ -30,6 +30,32 @@
   }
   const foot = () => `<footer class="foot"><div class="wrap">${esc(CFG.schoolName)} · ${esc(C.spec)} · Lessons follow the order of the Pearson Edexcel student books. Maps, charts and illustrations are original; historical photographs are public domain (US government and Library of Congress collections, via Wikimedia Commons).</div></footer>`;
 
+  // ---------------- ASSIGNMENTS (student side) ----------------
+  function assignTitle(a) {
+    const L = window.LESSONS[a.item], T = window.TESTS && window.TESTS[a.item];
+    const bk = L ? window.COURSE.books[L.book] : T ? window.COURSE.books[T.book] : null;
+    return { title: L ? `Lesson ${L.ch}.${L.n}: ${L.title}` : T ? T.title : a.item, book: bk ? bk.short : "", isTest: !L && !!T };
+  }
+  function assignDone(rec, a) { const t = assignTitle(a); return t.isTest ? !!(rec && rec.quiz && rec.quiz.done) : !!(rec && rec.complete); }
+  function fmtDue(d) { try { return new Date(d + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); } catch { return d; } }
+  function daysTo(d) { const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(d + "T00:00:00") - t) / 864e5); }
+  async function drawHomework(app, u) {
+    const box = app.querySelector("#hw"); if (!box) return;
+    const list = await window.Store.assignments(u.year);
+    if (!list.length || !document.body.contains(box)) return;
+    const rows = list.map(a => { const t = assignTitle(a), rec = window.Store.item(a.item), done = assignDone(rec, a), n = daysTo(a.due);
+      const st = done ? ["done", "Done"] : n < 0 ? ["late", `Overdue by ${-n} day${n === -1 ? "" : "s"}`] : n === 0 ? ["soon", "Due today"] : n === 1 ? ["soon", "Due tomorrow"] : ["open", `Due in ${n} days`];
+      return { a, t, done, n, st }; }).filter(r => !r.done || r.n >= -7).sort((p, q) => (p.done - q.done) || p.n - q.n);
+    if (!rows.length) return;
+    const open = rows.filter(r => !r.done).length;
+    box.hidden = false;
+    box.innerHTML = `<div class="wrap"><div class="hx-sechead"><span>Set by your teacher</span><h2>Your assignments${open ? ` <small>${open} to do</small>` : ""}</h2></div>
+      <div class="hw-list">${rows.map(r => `<a class="hw-item ${r.st[0]}" href="#${esc(r.a.item)}">
+        <div class="hw-date"><b>${esc(fmtDue(r.a.due).split(" ").slice(1).join(" "))}</b><small>${esc(fmtDue(r.a.due).split(" ")[0])}</small></div>
+        <div class="hw-main"><small>${esc(r.t.book)}${r.t.isTest ? " · Unit test" : ""}</small><b>${esc(r.t.title)}</b>${r.a.note ? `<p>${esc(r.a.note)}</p>` : ""}</div>
+        <span class="hw-st">${esc(r.st[1])}</span></a>`).join("")}</div></div>`;
+  }
+
   // ---------------- LOGIN ----------------
   function login(app) {
     document.body.dataset.book = "";
@@ -64,10 +90,10 @@
             <label class="f">Email<input id="su-email" type="email" required autocomplete="email"></label>
             <label class="f">Password (6+ characters)<input id="su-pw" type="password" minlength="6" required autocomplete="new-password"></label>
             <label class="f">Year group<select id="su-year"><option value="y10">Year 10</option><option value="y11">Year 11</option></select></label>
-            <label class="f">Class code (from your teacher)<input id="su-code" autocomplete="off"></label>
+            ${CFG.openSignup ? "" : `<label class="f">Class code (from your teacher)<input id="su-code" autocomplete="off"></label>`}
             ${window.Store.mode === "demo" ? `<details class="small"><summary>I'm a teacher</summary><label class="f" style="margin-top:8px">Teacher code<input id="su-tcode" autocomplete="off"></label></details>` : ""}
             <div class="err" id="err"></div><button class="btn" type="submit">Create account</button></form>`}
-          ${window.Store.mode === "demo" ? `<p class="small muted" style="margin-top:18px;max-width:420px">Demo mode: try it with the class code <b>${esc([].concat(CFG.classCodes.y10)[0])}</b>, or the teacher code <b>${esc(CFG.demoTeacherCode)}</b> to see the dashboard.</p>` : ""}
+          ${window.Store.mode === "demo" ? `<p class="small muted" style="margin-top:18px;max-width:420px">Demo mode: create any account, or use the teacher code <b>${esc(CFG.demoTeacherCode)}</b> to see the dashboard.</p>` : ""}
         </div></main>`;
     };
     draw();
@@ -83,7 +109,7 @@
       try {
         if (e.target.id === "fin") await window.Store.signIn($("#li-email").value, $("#li-pw").value);
         else if (e.target.id === "fgu") await window.Store.guestIn($("#gu-code").value);
-        else await window.Store.signUp({ name: $("#su-name").value, email: $("#su-email").value, password: $("#su-pw").value, year: $("#su-year").value, code: $("#su-code").value, teacherCode: $("#su-tcode") ? $("#su-tcode").value : "" });
+        else await window.Store.signUp({ name: $("#su-name").value, email: $("#su-email").value, password: $("#su-pw").value, year: $("#su-year").value, code: $("#su-code") ? $("#su-code").value : "", teacherCode: $("#su-tcode") ? $("#su-tcode").value : "" });
         app.onclick = app.onsubmit = null;
         location.hash = window.Store.isTeacher() ? "#home" : "#" + window.Store.user().year; window.App.route();
       } catch (er) { err.textContent = er.message; btn.disabled = false; }
@@ -131,6 +157,7 @@
       </div>
       <nav class="hx-books wrap" aria-label="Books">${C.years.flatMap(y => y.books.map(id => { const b = C.books[id]; const m = (b.title.match(/(\d{4})\s*[–-]\s*c?(\d{2,4})/) || []); return `<a href="#book-${esc(id)}"><small>${esc(y.name)}</small><b>${esc(b.short)}</b><span>${m[1] ? esc(m[1] + "–" + m[2]) : ""}</span></a>`; })).join("")}</nav>
       </section>
+      ${isT ? "" : `<section class="band hw-band" id="hw" hidden></section>`}
       <section class="band hx-classes"><div class="wrap">
         <div class="hx-sechead"><span>Courses</span><h2>Choose your class</h2></div>
         <div class="hx-cgrid">${C.years.map(y => `
@@ -140,6 +167,7 @@
           <ul>${y.books.map(id => { const bk = C.books[id]; const m = (bk.title.match(/(\d{4})\s*[–-]\s*c?(\d{2,4})/) || []); return `<li><b>${esc(bk.short)}</b><span>${m[1] ? esc(m[1] + "–" + m[2]) : ""}</span></li>`; }).join("")}</ul>
           <span class="hx-cgo">Open ${esc(y.name)} <i>→</i></span>
         </a>`).join("")}</div></div></section></main>` + foot();
+    if (!isT) drawHomework(app, u);
     const fl = app.querySelector(".hx-flip");
     if (fl && T0.name) { const t = () => { fl.classList.toggle("on"); fl.setAttribute("aria-pressed", fl.classList.contains("on")); };
       fl.addEventListener("click", t); fl.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } }); }
@@ -381,5 +409,5 @@
       </div></section></main>` + foot();
   }
 
-  window.Views = { login, home, year, book, lesson, test, progress, ko, rev, topbar, foot, bookLessons, bookTests, status };
+  window.Views = { assignTitle, assignDone, fmtDue, daysTo, login, home, year, book, lesson, test, progress, ko, rev, topbar, foot, bookLessons, bookTests, status };
 })();

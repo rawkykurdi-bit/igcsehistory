@@ -41,7 +41,7 @@
       email = email.trim().toLowerCase();
       if (Object.values(users).some(u => u.email === email)) throw new Error("An account with this email already exists on this device. Sign in instead.");
       const role = (teacherCode && teacherCode === CFG.demoTeacherCode) || isTeacherEmail(email) ? "teacher" : "student";
-      if (role === "student") { const cy = yearForCode(code); if (!cy) throw new Error("That class code isn't right. Check it and try again."); year = cy; }
+      if (role === "student" && !CFG.openSignup) { const cy = yearForCode(code); if (!cy) throw new Error("That class code isn't right. Check it and try again."); year = cy; }
       const uid = "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       users[uid] = { uid, name: name.trim(), email, year, role, created: Date.now(), pw: await sha(email + "|" + password) };
       jset("hx_users", users); ls.set("hx_session", uid); this.user = users[uid]; return this.user;
@@ -61,6 +61,9 @@
       all[id] = Object.assign({}, all[id], patch, { updated: Date.now() }); jset(k, all); return all[id];
     },
     async listStudents() { return Object.values(jget("hx_users", {})).filter(u => u.role === "student").map(({ pw, ...u }) => u); },
+    async listAssignments() { return Object.values(jget("hx_assign", {})); },
+    async saveAssignment(a) { const all = jget("hx_assign", {}); a.id = a.id || "a" + Date.now().toString(36); all[a.id] = a; jset("hx_assign", all); return a; },
+    async deleteAssignment(id) { const all = jget("hx_assign", {}); delete all[id]; jset("hx_assign", all); },
     async saveFeedback(uid, id, fb) {
       const k = "hx_p_" + uid, all = jget(k, {});
       all[id] = Object.assign({}, all[id], fb, { fbAt: Date.now() }); jset(k, all);
@@ -93,7 +96,8 @@
     current() { return this.user; },
     async signUp({ name, email, password, year, code }) {
       const teacher = isTeacherEmail(email);
-      if (!teacher) { const cy = yearForCode(code); if (!cy) throw new Error("That class code isn't right. Check it and try again."); year = cy; }
+      if (!teacher && !CFG.openSignup) { const cy = yearForCode(code); if (!cy) throw new Error("That class code isn't right. Check it and try again."); year = cy; }
+      if (!/^y1[01]$/.test(year || "")) throw new Error("Choose your year group.");
       const cred = await this.A.createUserWithEmailAndPassword(this.auth, email.trim(), password).catch(e => { throw new Error(nice(e)); });
       const { doc, setDoc } = this.F;
       const prof = { name: name.trim(), email: email.trim().toLowerCase(), year, role: teacher ? "teacher" : "student", created: Date.now() };
@@ -125,7 +129,19 @@
     async saveFeedback(uid, id, fb) {
       const { doc, setDoc } = this.F;
       await setDoc(doc(this.db, "progress", uid, "items", id), Object.assign({}, fb, { fbAt: Date.now() }), { merge: true });
-    }
+    },
+    async listAssignments() {
+      const { collection, getDocs } = this.F, out = [];
+      const qs = await getDocs(collection(this.db, "assignments"));
+      qs.forEach(d => out.push(Object.assign({ id: d.id }, d.data()))); return out;
+    },
+    async saveAssignment(a) {
+      const { collection, doc, setDoc } = this.F;
+      const ref = a.id ? doc(this.db, "assignments", a.id) : doc(collection(this.db, "assignments"));
+      const data = clean(Object.assign({}, a)); delete data.id;
+      await setDoc(ref, data); return Object.assign({ id: ref.id }, data);
+    },
+    async deleteAssignment(id) { const { doc, deleteDoc } = this.F; await deleteDoc(doc(this.db, "assignments", id)); }
   };
   function clean(o) { return JSON.parse(JSON.stringify(o)); }
   function nice(e) {
@@ -149,7 +165,8 @@
       const k = "hx_p_guest_" + this.user.year, all = jget(k, {});
       all[id] = Object.assign({}, all[id], patch, { updated: Date.now() }); jset(k, all); return all[id];
     },
-    async listStudents() { return []; }, async saveFeedback() {}
+    async listStudents() { return []; }, async saveFeedback() {},
+    async listAssignments() { return []; }
   };
 
   // ---------- public Store ----------
@@ -186,13 +203,18 @@
     async save(id, patch) {
       // deep-merge "answers"-style objects so partial saves keep earlier work
       const cur = this.cache[id] || {}, next = Object.assign({}, cur);
+      if (patch.complete && !cur.complete && !cur.completedAt) patch = Object.assign({}, patch, { completedAt: Date.now() });
+      if (patch.quiz && patch.quiz.done && !(cur.quiz && cur.quiz.done) && !cur.completedAt) patch = Object.assign({}, patch, { completedAt: Date.now() });
       for (const k in patch) next[k] = (patch[k] && typeof patch[k] === "object" && !Array.isArray(patch[k]) && cur[k] && typeof cur[k] === "object") ? Object.assign({}, cur[k], patch[k]) : patch[k];
       this.cache[id] = next;
       try { await this.backend.saveItem(id, next); return true; } catch (e) { console.warn(e); return false; }
     },
     students() { return this.backend.listStudents(); },
     itemsFor(uid) { return this.backend.getItems(uid); },
-    feedback(uid, id, fb) { return this.backend.saveFeedback(uid, id, fb); }
+    feedback(uid, id, fb) { return this.backend.saveFeedback(uid, id, fb); },
+    async assignments(year) { try { const a = await this.backend.listAssignments(); return a.filter(x => !year || x.year === year).sort((p, q) => (p.due || "").localeCompare(q.due || "")); } catch (e) { console.warn(e); return []; } },
+    saveAssignment(a) { return this.backend.saveAssignment(a); },
+    deleteAssignment(id) { return this.backend.deleteAssignment(id); }
   };
   window.Store = Store;
 })();
