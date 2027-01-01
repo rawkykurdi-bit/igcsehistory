@@ -745,15 +745,37 @@ body:not([data-book]) .top.tb,body[data-book=""] .top.tb{background:rgba(243,238
 .tb-user{display:flex;align-items:center;gap:9px;padding:0 14px;margin:0 4px;border-left:1px solid rgba(27,23,18,.14);border-right:1px solid rgba(27,23,18,.14);height:30px}
 .tb-mono{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#16120d;color:#efe8db;font:600 11.5px var(--body);letter-spacing:.04em}
 .tb-name{font:500 15px var(--serif)}
-:root[data-theme=dark] .top.tb{background:rgba(22,19,15,.9);color:#efe8db;border-bottom-color:rgba(239,232,219,.12)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .top.tb{background:rgba(22,19,15,.9);color:#efe8db;border-bottom-color:rgba(239,232,219,.12)}
-  :root:not([data-theme=light]) .tb-word{border-left-color:rgba(239,232,219,.2)}:root:not([data-theme=light]) .tb-word b em{color:#e0a44f}
-  :root:not([data-theme=light]) .tb-link,:root:not([data-theme=light]) .tb-crumbs span{color:#efe8db}:root:not([data-theme=light]) .tb-mono{background:#efe8db;color:#16120d}
-  :root:not([data-theme=light]) .tb-user,:root:not([data-theme=light]) .tb-crumbs{border-color:rgba(239,232,219,.14)}}
-:root[data-theme=dark] .tb-word{border-left-color:rgba(239,232,219,.2)}:root[data-theme=dark] .tb-word b em{color:#e0a44f}
-:root[data-theme=dark] .tb-link,:root[data-theme=dark] .tb-crumbs span{color:#efe8db}:root[data-theme=dark] .tb-mono{background:#efe8db;color:#16120d}
-:root[data-theme=dark] .tb-user,:root[data-theme=dark] .tb-crumbs{border-color:rgba(239,232,219,.14)}
 @media(max-width:900px){.tb-crumbs{display:none}}
 @media(max-width:620px){.tb .wrap{gap:10px;min-height:60px}.tb-word small{display:none}.tb-word b{font-size:19px}.tb-name{display:none}.tb-link,.tb-out{padding:8px 7px;font-size:13px}.tb-user{padding:0 8px;margin:0}.tb-user{border-right:0;padding-right:4px}.tb-brand .seal{width:32px;height:36px}.tb-word{padding-left:11px}}
 @media(max-width:620px){.tb-user{display:none}.tb-nav{gap:0}.tb .wrap{gap:8px}}
 .tb-brand .seal{width:42px;height:46px}.tb-word small{color:#6b5a3e}
+
+/* ===================== crest medallion (everywhere) ===================== */
+.seal{position:relative;border-radius:50%;aspect-ratio:1;background:radial-gradient(circle at 50% 35%,#fffdf8 0%,#f6efe1 70%,#eadfc9 100%);
+  box-shadow:0 0 0 1px rgba(168,130,58,.55),0 0 0 4px rgba(255,255,255,.55),0 0 0 5px rgba(168,130,58,.35),0 8px 20px -8px rgba(27,23,18,.45);filter:none!important;padding:0!important}
+.seal::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1px solid rgba(168,130,58,.35);pointer-events:none}
+.seal img{width:64%!important;height:64%!important;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(27,23,18,.25))}
+.tb-brand .seal{width:46px!important;height:46px!important}
+.hx-school .seal{width:52px!important;height:52px!important}
+.lx-top .seal{width:64px!important;height:64px!important}
+.school-line .seal{width:58px!important;height:58px!important}
+.brand .seal{width:40px!important;height:40px!important}
+@media(max-width:620px){.tb-brand .seal{width:38px!important;height:38px!important}}
+/* top bar: always ivory, also in dark mode */
+.tb-word b,.tb-link,.tb-crumbs span,.tb-name{color:#16120d}
+/* ===================== loading screen ===================== */
+.boot{background:radial-gradient(120% 80% at 50% 0%,#fffdf8,transparent 60%),#efe8db!important;color:#16120d!important;gap:0}
+.boot-crest{width:132px!important;height:132px!important;padding:26px;box-sizing:border-box;border-radius:50%;object-fit:contain;margin:0 auto 26px;
+  background:radial-gradient(circle at 50% 35%,#fffdf8 0%,#f6efe1 70%,#eadfc9 100%);
+  box-shadow:0 0 0 1px rgba(168,130,58,.6),0 0 0 7px rgba(255,255,255,.6),0 0 0 8px rgba(168,130,58,.35),0 24px 50px -18px rgba(27,23,18,.45);
+  animation:bootin .9s cubic-bezier(.2,.7,.2,1) both,bootglow 2.4s ease-in-out .9s infinite}
+.boot-mark{font:400 40px/1 var(--serif)!important;letter-spacing:-.03em;color:#16120d;animation:bootfade .9s .15s both}
+.boot p{font:700 11px var(--body)!important;letter-spacing:.26em;text-transform:uppercase;color:#7b6a4f!important;margin-top:12px;animation:bootfade .9s .3s both}
+@keyframes bootin{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes bootfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes bootglow{0%,100%{box-shadow:0 0 0 1px rgba(168,130,58,.6),0 0 0 7px rgba(255,255,255,.6),0 0 0 8px rgba(168,130,58,.35),0 24px 50px -18px rgba(27,23,18,.45)}50%{box-shadow:0 0 0 1px rgba(168,130,58,.8),0 0 0 7px rgba(255,255,255,.8),0 0 0 9px rgba(168,130,58,.5),0 24px 60px -16px rgba(27,23,18,.5)}}
+@media(prefers-reduced-motion:reduce){.boot-crest,.boot-mark,.boot p{animation:none}}
+.boot-crest{filter:none!important}
+.top.tb,body:not([data-book]) .top.tb,body[data-book=""] .top.tb{background:#f3eee4}
+.seal img{width:80%!important;height:80%!important}
+.boot-crest{padding:16px}
