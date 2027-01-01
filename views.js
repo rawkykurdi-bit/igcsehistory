@@ -211,11 +211,11 @@
   function year(app, yid) {
     const y = C.years.find(x => x.id === yid); document.body.dataset.book = "";
     app.innerHTML = topbar([[y.name]]) + `<main>
-      <section class="hero"><div class="wrap"><div><div class="kicker">${esc(y.unit)}</div><h1>${esc(y.name)} History</h1><p class="lead">${esc(y.blurb)} Choose a book.</p></div>
+      <section class="hero ph-duo"><i class="duo-a" style="background-image:url(photo-book-${y.books[0]}.jpg)"></i><i class="duo-b" style="background-image:url(photo-book-${y.books[1]}.jpg)"></i><div class="wrap"><div><div class="kicker">${esc(y.unit)}</div><h1>${esc(y.name)} <em>History</em></h1><p class="lead">${esc(y.blurb)} Choose a book.</p></div>
       <div class="art">${poster(y.books[0], 600, 300).replace('class="bg"', 'style="width:100%;height:100%"')}</div></div></section>
       <section class="band"><div class="wrap"><div class="grid2">${y.books.map(bid => { const b = C.books[bid], n = bookLessons(bid).length, p = bookPct(bid); return `
         <a class="pick" href="#book-${bid}" style="--accent:${{ ussr: "#c8281e", germany: "#b8322a", usa: "#1f4fa8", un: "#0b7fc2" }[bid]};--deep:${{ ussr: "#3b0d0a", germany: "#17181c", usa: "#0c1f45", un: "#06324f" }[bid]}">
-        <div class="cov">${poster(bid, 600, 340)}<h3>${esc(b.short)}</h3></div>
+        <div class="cov"><i class="cov-ph" style="background-image:url(photo-book-${bid}.jpg)"></i><h3>${esc(b.short)}</h3></div>
         <div class="meta"><b>${esc(b.title)}</b><span class="muted small">${esc(b.spec)}</span><span class="muted">${esc(b.blurb)}</span>
         ${b.ready ? `<span class="small">${n} lessons · ${p}% complete</span><div class="bar"><i style="width:${p}%"></i></div>` : `<span class="chip part">Lessons coming soon</span>`}</div></a>`; }).join("")}</div></div></section></main>` + foot();
   }
@@ -429,7 +429,7 @@
     const checks = Object.entries(window.Store.cache).filter(([k, v]) => v.check && v.check.done).map(([, v]) => v.check.score / v.check.total);
     const avg = checks.length ? Math.round(checks.reduce((a, c) => a + c, 0) / checks.length * 100) : 0;
     const fb = Object.entries(window.Store.cache).filter(([, v]) => v.feedback);
-    app.innerHTML = topbar([["My progress"]]) + `<main><section class="hero"><div class="wrap"><div><div class="kicker">${esc(y.name)}</div><h1>My progress</h1>
+    app.innerHTML = topbar([["My progress"]]) + `<main><section class="hero ph-paint"><div class="wrap"><div><div class="kicker">${esc(y.name)}</div><h1>My progress</h1>
       <p class="lead">Every lesson you finish, every quiz score and all your teacher's feedback.</p></div><div class="art">${poster("home", 600, 300).replace('class="bg"', 'style="width:100%;height:100%"')}</div></div></section>
       <section class="band"><div class="wrap">
       <div class="stats"><div class="stat"><div class="v">${rows.reduce((a, r) => a + r.done, 0)}</div><div class="k">lessons completed</div></div>
