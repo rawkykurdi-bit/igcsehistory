@@ -1163,3 +1163,21 @@ kbd{font-family:var(--body)}
 @media(max-width:900px){.lx3-eyebrow span,.lx3-eyebrow b{display:none}
   .lx3::before{background:linear-gradient(180deg,rgba(16,11,7,.55) 0%,rgba(16,11,7,.75) 45%,rgba(16,11,7,.94) 100%)}}
 .lx3-eyebrow b{font-weight:inherit}
+/* ===== Loading screen, gallery edition ===== */
+.boot{background:#140f0a!important;color:#f4ecdd!important;isolation:isolate}
+.boot::before{content:"";position:absolute;inset:0;z-index:-1;background:
+  radial-gradient(70% 60% at 50% 45%,rgba(16,11,7,.55),rgba(16,11,7,.9) 100%),
+  linear-gradient(0deg,rgba(12,8,5,.85),rgba(12,8,5,.2) 60%),
+  url(photo-versailles.jpg) 50% 40%/cover no-repeat;animation:bootbg 1.4s ease both}
+.boot::after{content:"";position:absolute;inset:clamp(14px,1.8vw,22px);height:auto;opacity:1;background:none;border:1px solid rgba(214,178,110,.32);pointer-events:none}
+@keyframes bootbg{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+.boot-crest{box-shadow:0 0 0 1px rgba(214,178,110,.7),0 0 0 7px rgba(255,248,235,.08),0 0 0 8px rgba(214,178,110,.35),0 24px 60px -14px rgba(0,0,0,.7)!important;animation:bootin .9s cubic-bezier(.2,.7,.2,1) both!important}
+.boot-mark{color:#fbf5ea!important;font-weight:300!important;font-size:clamp(40px,6vw,58px)!important;letter-spacing:-.04em!important}
+.boot-mark em{font-style:italic;font-weight:400;background:linear-gradient(180deg,#f2d79f,#c9974a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.boot p{color:#d6b26e!important}
+.boot-line{display:block;width:120px;height:1px;margin:26px auto 0;background:rgba(214,178,110,.25);position:relative;overflow:hidden;animation:bootfade .9s .4s both}
+.boot-line::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,#e2bf7c,transparent);animation:bootrun 1.6s ease-in-out infinite}
+@keyframes bootrun{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.boot p.boot-q{color:rgba(244,236,221,.86)!important;font-size:17px!important;margin-top:26px!important}
+.boot-q span{color:#c9a865!important}
+@media(prefers-reduced-motion:reduce){.boot::before,.boot-line::after{animation:none}}
