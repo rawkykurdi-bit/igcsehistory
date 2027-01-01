@@ -248,8 +248,10 @@
   }
 
   // ---------------- LESSON THUMBNAILS ----------------
+  function lessonPhoto(L) { const p = (window.LPHOTOS || {})[L.id]; return p ? `<div class="lphoto">${render(Object.assign({ t: "photo" }, p))}</div>` : ""; }
   function lessonThumb(L) {
-    const t = (window.THUMBS || {})[L.id] || { book: 1 };
+    const P = (window.LPHOTOS || {})[L.id];
+    const t = P ? { img: P.src } : ((window.THUMBS || {})[L.id] || { book: 1 });
     let inner;
     if (t.img) inner = `<img src="${esc(t.img)}" alt="" loading="lazy" class="${t.pp ? "pp" : ""}" onerror="this.parentNode.classList.add('fb');this.remove()">`;
     else if (t.art && window.ART) { try { inner = window.ART.scene(t.art, t.opt || undefined); } catch (e) { inner = ""; } }
@@ -347,7 +349,7 @@
       if (r.feedback || r.mark) h += `<div class="feedback-box"><b>Feedback from your teacher${r.mark ? " · " + esc(r.mark) : ""}</b><p style="margin:6px 0 0">${esc(r.feedback || "")}</p></div>`;
       if (k === "think" && doNow.length) h += `<div class="act donow"><h3>Do Now: remember earlier lessons</h3><p class="how">Five quick questions from earlier lessons in this book. Answer from memory first: no looking back!</p><div id="donowbox"></div></div>`;
       if (k === "think") h += `<div class="stage-tag">Step 1 · Think</div><h2>${esc(L.hook.title || "Starter")}</h2>
-          <div class="prose">${paras(L.hook.text || "")}</div>${render(L.hook.visual)}${render(L.hook.visual2)}
+          <div class="prose">${paras(L.hook.text || "")}</div>${lessonPhoto(L)}${render(L.hook.visual)}${render(L.hook.visual2)}
           ${L.hook.source ? srcHTML(L.hook.source) : ""}
           <div class="act"><h3>Your first answer</h3><p class="how">Before you learn anything new, have a go at the essential question: <b>${esc(L.eq)}</b> Write two or three sentences. You'll come back to this at the end.</p>
           <textarea id="eq1" placeholder="My first thoughts are…">${esc(r.eq1 || "")}</textarea><span class="saved"></span></div>${tn("think")}`;
