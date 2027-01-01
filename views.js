@@ -280,6 +280,7 @@
       <section class="lesson-hero"><div class="wrap"><div class="kicker">Chapter ${n} · Knowledge organiser${ch.pages ? " · Book pages " + esc(ch.pages) : ""}</div><h1>${esc(ch.title)}</h1>
         <div class="eqbox"><div class="lab">Chapter enquiry</div><q>${esc(K.enquiry.q)}</q></div></div></section>
       <div class="wrap" style="padding:28px 0 40px">
+        ${r.feedback || r.mark ? `<div class="feedback-box"><b>Feedback from your teacher${r.mark ? " · " + esc(r.mark) : ""}</b><p style="margin:6px 0 0">${esc(r.feedback || "")}</p></div>` : ""}
         <div class="ko-grid">
           <div class="box ko-sum"><h3>The chapter in a nutshell</h3><ul>${K.summary.map(s => `<li>${inline(s)}</li>`).join("")}</ul></div>
           <div class="box"><h3>Key dates</h3><dl class="kdates">${K.dates.map(([d, t]) => `<dt>${esc(d)}</dt><dd>${inline(t)}</dd>`).join("")}</dl></div>
@@ -480,7 +481,7 @@
         ${r.ls.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Lesson</th><th>Status</th><th>Checkpoint</th><th>Exam self-mark</th><th>Confidence</th></tr></thead><tbody>
         ${r.ls.map(l => { const x = window.Store.item(l.id); return `<tr><td><a href="#${l.id}">${l.ch}.${l.n} ${esc(l.title)}</a></td><td>${status(l.id) === "done" ? "✓ Done" : status(l.id) === "part" ? "In progress" : "–"}</td>
           <td>${x.check && x.check.done ? x.check.score + "/" + x.check.total : "–"}</td><td>${x.exam && x.exam.self != null ? x.exam.self + "/" + x.exam.max : "–"}</td><td>${x.conf ? ["Lost", "Unsure", "Getting there", "Confident"][x.conf - 1] : "–"}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="muted">Lessons coming soon.</p>`}</div>`).join("")}
-      ${fb.length ? `<h2>Teacher feedback</h2>${fb.map(([k, v]) => { const L = window.LESSONS[k] || window.TESTS[k]; return `<div class="feedback-box"><b>${esc(L ? L.title : (v.kind === "ask" ? "Your question: " + (v.q || "") : k))}${v.mark ? " · " + esc(v.mark) : ""}</b><p style="margin:6px 0 0">${esc(v.feedback)}</p></div>`; }).join("")}` : ""}
+      ${fb.length ? `<h2>Teacher feedback</h2>${fb.map(([k, v]) => { const L = window.LESSONS[k] || window.TESTS[k]; return `<div class="feedback-box"><b>${esc(L ? L.title : (v.kind === "ask" ? "Your question: " + (v.q || "") : k.startsWith("ko-") ? "Chapter " + k.split("-")[2] + " enquiry essay" : k))}${v.mark ? " · " + esc(v.mark) : ""}</b><p style="margin:6px 0 0">${esc(v.feedback)}</p></div>`; }).join("")}` : ""}
       </div></section></main>` + foot();
   }
 

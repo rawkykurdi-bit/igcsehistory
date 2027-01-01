@@ -1,6 +1,6 @@
 /* Teacher dashboard */
 (function () {
-  const { esc, paras } = window.V;
+  const { esc, inline } = window.V;
   const C = window.COURSE;
   const $ = (s, r = document) => r.querySelector(s);
   let state = { year: "y10", book: "ussr", data: null, assign: [], open: null, form: false };
@@ -16,8 +16,8 @@
           <label>Class<select id="f-year">${C.years.map(y => `<option value="${y.id}" ${y.id === state.year ? "selected" : ""}>${esc(y.name)}</option>`).join("")}</select></label>
           <label>Book<select id="f-book"></select></label>
           <button class="btn sm ghost" data-act="reload">Refresh</button>
-          <button class="btn sm ghost" data-act="csv">Export CSV</button>
         </div>
+        <p class="small muted dash-note" id="dash-note" role="status"></p>
         <div id="today"></div>
         <div id="assign"></div>
         <div id="dash"><p class="muted">Loading students…</p></div>
@@ -28,7 +28,6 @@
     $("#f-book").onchange = e => { state.book = e.target.value; draw(); };
     app.onclick = e => {
       if (e.target.closest("[data-act=reload]")) load();
-      if (e.target.closest("[data-act=csv]")) csv();
       const c = e.target.closest("[data-cell]"); if (c) { openWork(c.dataset.uid, c.dataset.cell); return; }
       if (e.target.closest("[data-act=newa]")) { state.form = !state.form; drawAssign(); }
       if (e.target.closest("[data-act=cancela]")) { state.form = false; drawAssign(); }
@@ -47,11 +46,17 @@
     $("#dash").innerHTML = `<p class="muted">Loading students…</p>`;
     try {
       const studs = (await window.Store.students()).filter(s => s.year === state.year).sort((a, b) => a.name.localeCompare(b.name));
-      const items = await Promise.all(studs.map(s => window.Store.itemsFor(s.uid).catch(() => ({}))));
+      const failed = [];
+      const items = await Promise.all(studs.map(s => window.Store.itemsFor(s.uid).catch(() => { failed.push(s.name); return {}; })));
       state.data = studs.map((s, i) => ({ s, items: items[i] }));
-      state.assign = await window.Store.assignments(state.year);
+      let noAssign = false;
+      state.assign = await window.Store.assignments(state.year, true).catch(() => { noAssign = true; return []; });
+      if (!$("#dash")) return; // moved to another page while loading
       draw(); drawToday(); drawAssign();
-    } catch (e) { $("#dash").innerHTML = `<div class="fb bad">Couldn't load students: ${esc(e.message)}. Check the Firestore rules in the README.</div>`; }
+      $("#dash-note").innerHTML = `Everything here is saved on the website automatically. Loaded at ${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.`
+        + (failed.length ? `<br><b class="warn-t">Couldn't load the work of: ${esc(failed.join(", "))}. Press Refresh to try again.</b>` : "")
+        + (noAssign ? `<br><b class="warn-t">Couldn't load assignments. The Firestore rules may need updating (see the README).</b>` : "");
+    } catch (e) { if ($("#dash")) $("#dash").innerHTML = `<div class="fb bad">Couldn't load students: ${esc(e.message)}. Check the Firestore rules in the README.</div>`; }
   }
 
   const cols = () => [...window.Views.bookLessons(state.book).map(l => ({ id: l.id, label: l.ch + "." + l.n + " " + l.title, kind: "lesson" })), ...window.Views.bookTests(state.book).map(t => ({ id: t.id, label: t.title, kind: "test" }))];
@@ -76,7 +81,7 @@
     const perLesson = lessonCols.map(c => { const xs = d.map(r => r.items[c.id]?.check).filter(x => x && x.done).map(x => x.score / x.total); const cf = d.map(r => r.items[c.id]?.conf).filter(Boolean); return { c, n: xs.length, avg: xs.length ? xs.reduce((a, x) => a + x, 0) / xs.length : null, conf: cf.length ? cf.reduce((a, x) => a + x, 0) / cf.length : null }; });
     const weak = perLesson.filter(p => p.n).sort((a, b) => a.avg - b.avg).slice(0, 4);
     const asks = d.flatMap(r => lessonCols.map(c => ({ who: r.s.name, l: c.label, q: r.items[c.id]?.ask, uid: r.s.uid, id: c.id })).filter(x => x.q && x.q.trim()));
-    const toMark = d.flatMap(r => cs.map(c => { const it = r.items[c.id]; const has = it && ((it.exam && it.exam.done) || (it.exam2 && it.exam2.done) || it.submitted); return has && !it.fbAt ? { who: r.s.name, l: c.label, uid: r.s.uid, id: c.id } : null; }).filter(Boolean));
+    const toMark = d.flatMap(r => cs.concat(essays(state.book)).map(c => { const it = r.items[c.id]; const has = it && ((it.exam && it.exam.done) || (it.exam2 && it.exam2.done) || it.submitted || (c.kind === "essay" && it.done)); return has && !it.fbAt ? { who: r.s.name, l: c.label, uid: r.s.uid, id: c.id } : null; }).filter(Boolean));
 
     const helpQs = d.flatMap(r => Object.entries(r.items || {}).filter(([k, v]) => k.startsWith("ask-") && v && v.q).map(([k, v]) => ({ who: r.s.name, uid: r.s.uid, id: k, v }))).sort((a, b) => (!!a.v.feedback - !!b.v.feedback) || (b.v.at || 0) - (a.v.at || 0));
     const waitingQs = helpQs.filter(x => !x.v.feedback).length;
@@ -85,12 +90,17 @@
         <div class="stat"><div class="v">${d.length}</div><div class="k">students in ${esc(state.year === "y10" ? "Year 10" : "Year 11")}</div></div>
         <div class="stat"><div class="v">${avgDone}%</div><div class="k">average lessons completed (${esc(b.short)})</div></div>
         <div class="stat"><div class="v">${avgCheck}%</div><div class="k">average checkpoint score</div></div>
-        <div class="stat"><div class="v">${toMark.length}</div><div class="k">exam answers waiting for feedback</div></div>
+        <div class="stat"><div class="v">${toMark.length}</div><div class="k">answers waiting for feedback</div></div>
       </div>
-      <h2>Progress grid</h2>
+      <h2>Students</h2>
+      <p class="small muted">Tap a student to open their full record: every lesson, score and answer, in both books.</p>
+      <div class="stu-list">${d.map(r => { const y = C.years.find(x => x.id === state.year), la = lastActive(r.items);
+        return `<a class="stu" href="#student-${esc(r.s.uid)}"><span class="stu-n"><b>${esc(r.s.name)}</b><small>Last active: ${ago(la)}</small></span>
+          <span class="stu-b">${y.books.map(bk => { const ls = window.Views.bookLessons(bk), n = ls.filter(l => r.items[l.id]?.complete).length; return `<span><small>${esc(C.books[bk].short)}</small><i><u style="width:${ls.length ? n / ls.length * 100 : 0}%"></u></i><em>${n}/${ls.length}</em></span>`; }).join("")}</span><span class="stu-go" aria-hidden="true">→</span></a>`; }).join("")}</div>
+      <h2 style="margin-top:34px">Progress grid: ${esc(b.short)}</h2>
       <div class="legend"><span><i style="background:var(--paper)"></i>Not started</span><span><i style="background:var(--warn-soft)"></i>In progress</span><span><i style="background:#f0c36a"></i>Done, under 60%</span><span><i style="background:#7cc79a"></i>Done, 60–79%</span><span><i style="background:var(--good)"></i>Done, 80%+</span><span><i style="outline:2px solid var(--accent);background:var(--paper)"></i>Feedback given</span><span>Numbers are checkpoint %. Click a cell to see the work.</span></div>
       <div class="scroll"><table class="grid-tbl"><thead><tr><th>Student</th><th>Done</th>${cs.map(c => `<th class="rot" title="${esc(c.label)}">${esc(c.label.length > 26 ? c.label.slice(0, 25) + "…" : c.label)}</th>`).join("")}</tr></thead>
-      <tbody>${d.map(r => `<tr><th>${esc(r.s.name)}</th><td class="small">${doneCount(r)}/${lessonCols.length}</td>${cs.map(c => { const [lv, t] = level(r.items[c.id], c.kind); return `<td><button class="cell c${lv} ${r.items[c.id]?.fbAt ? "fbk" : ""}" data-uid="${esc(r.s.uid)}" data-cell="${esc(c.id)}" title="${esc(r.s.name + " · " + c.label)}">${esc(t)}</button></td>`; }).join("")}</tr>`).join("")}</tbody></table></div>
+      <tbody>${d.map(r => `<tr><th><a href="#student-${esc(r.s.uid)}">${esc(r.s.name)}</a></th><td class="small">${doneCount(r)}/${lessonCols.length}</td>${cs.map(c => { const [lv, t] = level(r.items[c.id], c.kind); return `<td><button class="cell c${lv} ${r.items[c.id]?.fbAt ? "fbk" : ""}" data-uid="${esc(r.s.uid)}" data-cell="${esc(c.id)}" title="${esc(r.s.name + " · " + c.label)}">${esc(t)}</button></td>`; }).join("")}</tr>`).join("")}</tbody></table></div>
       <div class="grid2" style="margin-top:30px">
         <div class="box"><h4>Lessons the class found hardest</h4>${weak.length ? weak.map(p => `<p><b>${esc(p.c.label)}</b><br><span class="small muted">Checkpoint ${Math.round(p.avg * 100)}% · ${p.n} students${p.conf ? " · confidence " + p.conf.toFixed(1) + "/4" : ""}</span></p>`).join("") : `<p class="muted small">No checkpoint results yet.</p>`}</div>
         <div class="box"><h4>Waiting for your feedback</h4>${toMark.length ? toMark.slice(0, 12).map(x => `<p><button class="btn sm ghost" data-uid="${esc(x.uid)}" data-cell="${esc(x.id)}">Mark</button> ${esc(x.who)} · <span class="small">${esc(x.l)}</span></p>`).join("") : `<p class="muted small">All caught up.</p>`}</div>
@@ -103,24 +113,56 @@
       </div>`;
   }
 
+  // ---------- everything a student wrote or chose, for one item ----------
+  const essays = book => C.books[book].chapters.filter(c => window.CHAPTERS[book + "-" + c.n]).map(c => ({ id: "ko-" + book + "-" + c.n, label: "Chapter " + c.n + " enquiry essay", kind: "essay" }));
+  const words = t => (t || "").trim() ? t.trim().split(/\s+/).length : 0;
+  const when = ts => ts ? new Date(ts).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "–";
+  const said = t => `<p class="w-said">${esc(t)}</p>`;
+  const CONF = ["Lost", "Unsure", "Getting there", "Confident"];
+  const mk = ok => ok ? `<b class="w-ok">✓</b>` : `<b class="w-no">✗</b>`;
+  function info(id) {
+    const L = window.LESSONS[id], T = window.TESTS[id], m = id.match(/^ko-([a-z]+)-(\d+)$/), K = m && window.CHAPTERS[m[1] + "-" + m[2]];
+    if (L) return { L, title: `Lesson ${L.ch}.${L.n}: ${L.title}` };
+    if (T) return { T, title: T.title };
+    if (K) return { K, title: `Chapter ${m[2]} enquiry essay (${C.books[m[1]].short})` };
+    return null;
+  }
+  function actBody(a, s) {
+    const num = v => v === undefined || v === null || v === "" ? null : +v;
+    let b = "";
+    if (s.place) { const xs = a.items.map((it, i) => ({ it, at: num(s.place[i]) })).filter(x => x.at !== null && x.at >= 0); b += xs.map(x => `<li>${mk(x.at === x.it[1])} ${inline(x.it[0])} <span class="muted">→ ${esc(a.buckets[x.at])}</span></li>`).join(""); b = b && `<ul class="w-list">${b}</ul>`; }
+    if (s.pick) { const xs = a.pairs.map((p, i) => ({ p, i, at: num(s.pick[i]) })).filter(x => x.at !== null && a.pairs[x.at]); if (xs.length) b += `<ul class="w-list">${xs.map(x => `<li>${mk(x.at === x.i)} <b>${esc(x.p[0])}</b> <span class="muted">→ ${esc(a.pairs[x.at][1])}</span></li>`).join("")}</ul>`; }
+    if (s.seq) b += `<ol class="w-list">${s.seq.filter(i => a.items[i] !== undefined).map((i, pos) => `<li>${a.t === "order" && s.done ? mk(i === pos) + " " : ""}${inline(a.items[i])}</li>`).join("")}</ol>`;
+    if (s.why) b += `<p class="small"><b>Reason</b></p>${said(s.why)}`;
+    if (s.cells) b += Object.entries(s.cells).filter(([, v]) => v && v.trim()).map(([k, v]) => { const [r, c] = k.split("_"); return `<p class="small"><b>${inline(a.rows[r] || "")} · ${esc(a.cols[c] || "")}</b></p>${said(v)}`; }).join("");
+    if (s.ans && a.qs) b += a.qs.map((q, i) => s.ans[i] && String(s.ans[i]).trim() ? `<p class="small"><b>${i + 1}. ${inline(q.q)}</b></p>${said(s.ans[i])}` : "").join("");
+    if (s.notes) b += `<p class="small"><b>Mark and comments on the weak answer</b></p>${said(s.notes)}`;
+    if (s.text && s.text.trim()) b += `${a.t === "improve" ? `<p class="small"><b>Improved answer</b></p>` : a.prompt ? `<p class="small"><b>${inline(a.prompt)}</b></p>` : ""}${said(s.text)}<p class="small muted">${words(s.text)} words</p>`;
+    if (s.total) b += `<p class="small"><b>Score: ${s.score}/${s.total}</b></p>`;
+    return b;
+  }
+  function quizBody(qs, q, name) {
+    if (!q || !q.ans || !Object.keys(q.ans).length) return `<p><b>${name}:</b> not started</p>`;
+    const extra = q.first !== undefined && q.best !== undefined && q.best !== q.first ? ` · first try ${q.first}, best ${q.best}` : "";
+    return `<details class="reveal"><summary>${name}: ${q.done ? `${q.score}/${q.total}${extra}` : `in progress${q.best ? `, best so far ${q.best}/${q.total}` : ""}`}. See each answer</summary><ul class="w-list">${qs.map((x, i) => { const g = q.ans[i]; if (g === undefined) return ""; const ok = g === x.a; return `<li>${mk(ok)} ${inline(x.q)}<br><span class="muted">Chose: ${inline(x.o[g] || "")}${ok ? "" : ` · Right answer: ${inline(x.o[x.a])}`}</span></li>`; }).join("")}</ul></details>`;
+  }
   function openWork(uid, id) {
-    const row = state.data.find(r => r.s.uid === uid), rec = row.items[id] || {};
-    const L = window.LESSONS[id], T = window.TESTS[id];
+    const row = state.data && state.data.find(r => r.s.uid === uid), I = info(id); if (!row || !I) return;
+    const rec = row.items[id] || {}, { L, T, K } = I;
     const m = $("#modal");
-    const actHTML = L ? (L.do || []).map((a, i) => { const s = (rec.act || {})[i]; if (!s) return `<p class="muted small">${esc(a.title)}: not attempted</p>`;
-      let body = "";
-      if (s.text) body = `<p>${esc(s.text)}</p>`;
-      if (s.why) body += `<p><b>Justification:</b> ${esc(s.why)}</p>`;
-      if (s.cells) body += Object.entries(s.cells).filter(([, v]) => v.trim()).map(([k, v]) => { const [r, c] = k.split("_"); return `<p><b>${esc(a.rows[r])} · ${esc(a.cols[c])}:</b> ${esc(v)}</p>`; }).join("");
-      if (s.total) body += `<p class="small">Score: ${s.score}/${s.total}</p>`;
-      return `<div class="box" style="margin:8px 0"><h4>${esc(a.title)}</h4>${body || `<p class="small muted">Started</p>`}</div>`; }).join("") : "";
-    const exams = L ? [[L.exam, rec.exam]].concat(L.exam2 ? [[L.exam2, rec.exam2]] : []) : (T ? T.exams.map((x, i) => [x, (rec.exams || {})[i]]) : []);
+    const exams = L ? [[L.exam, rec.exam]].concat(L.exam2 ? [[L.exam2, rec.exam2]] : []) : T ? T.exams.map((x, i) => [x, (rec.exams || {})[i]]) : [];
+    const acts = L ? (L.do || []).map((a, i) => { const s = (rec.act || {})[i], t = a.title || "Activity " + (i + 1); return s ? `<div class="box w-box"><h4>${esc(t)}</h4>${actBody(a, s) || `<p class="small muted">Opened, nothing written yet.</p>`}</div>` : `<p class="muted small">${esc(t)}: not attempted</p>`; }).join("") : "";
     m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Student work"><button class="x" data-close aria-label="Close">×</button>
-      <div class="kicker muted">${esc(row.s.name)}</div><h2>${esc(L ? L.title : T.title)}</h2>
-      ${L ? `<p><b>First answer to the essential question:</b> ${esc(rec.eq1 || "–")}</p><p><b>Final answer:</b> ${esc(rec.eq2 || "–")}</p>
-        <p><b>Checkpoint:</b> ${rec.check && rec.check.done ? rec.check.score + "/" + rec.check.total : "not done"} · <b>Confidence:</b> ${rec.conf ? ["Lost", "Unsure", "Getting there", "Confident"][rec.conf - 1] : "–"} · <b>Status:</b> ${rec.complete ? "Complete" : "In progress"}</p>
-        ${rec.ask ? `<p><b>Question for class:</b> ${esc(rec.ask)}</p>` : ""}<h3>Activities</h3>${actHTML}` : `<p><b>Quick-fire score:</b> ${rec.quiz && rec.quiz.done ? rec.quiz.score + "/" + rec.quiz.total : "not done"}</p>`}
-      <h3>Exam answers</h3>${exams.map(([x, s]) => `<div class="box" style="margin:8px 0"><p class="small"><b>${esc(x.q)}</b></p>${s && s.text ? `<p style="white-space:pre-wrap">${esc(s.text)}</p><p class="small">Self-mark: ${s.self != null ? s.self + "/" + s.max : "–"} · ${s.text.trim().split(/\s+/).length} words</p>` : `<p class="muted small">Not answered.</p>`}</div>`).join("")}
+      <div class="kicker muted">${esc(row.s.name)}</div><h2>${esc(I.title)}</h2>
+      <p class="small muted">${Object.keys(rec).length ? `Last worked on ${when(rec.updated)}${rec.completedAt ? ` · Completed ${when(rec.completedAt)}` : ""}${rec.submittedAt ? ` · Submitted ${when(rec.submittedAt)}` : ""}` : "Not started yet."}</p>
+      ${L ? `<p><b>Status:</b> ${rec.complete ? "Complete" : Object.keys(rec).length ? "In progress" : "Not started"} · <b>Confidence:</b> ${rec.conf ? CONF[rec.conf - 1] : "–"}${rec.donow && rec.donow.total ? ` · <b>Do Now:</b> ${rec.donow.score}/${rec.donow.total}` : ""}</p>
+        <p class="small"><b>First answer to the essential question</b></p>${rec.eq1 ? said(rec.eq1) : `<p class="muted small">Not answered.</p>`}
+        <p class="small"><b>Final answer to the essential question</b></p>${rec.eq2 ? said(rec.eq2) : `<p class="muted small">Not answered.</p>`}
+        ${quizBody(L.check || [], rec.check, "Checkpoint")}
+        ${rec.ask ? `<p class="small"><b>Question for class</b></p>${said(rec.ask)}` : ""}<h3>Activities</h3>${acts}` : ""}
+      ${T && T.qs.length ? quizBody(T.qs, rec.quiz, "Quick-fire questions") : ""}
+      ${K ? `<p class="small"><b>${esc(K.enquiry.q)}</b></p>${rec.text ? said(rec.text) + `<p class="small muted">${words(rec.text)} words</p>` : `<p class="muted small">Not answered.</p>`}` : ""}
+      ${exams.length ? `<h3>Exam answers</h3>${exams.map(([x, s]) => `<div class="box w-box"><p class="small"><b>${inline(x.q)}</b></p>${s && s.text ? `${said(s.text)}<p class="small muted">Self-mark: ${s.self != null ? s.self + "/" + s.max : "–"} · ${words(s.text)} words</p>` : `<p class="muted small">Not answered.</p>`}</div>`).join("")}` : ""}
       <h3>Your feedback</h3>
       <label class="f">Mark or grade (optional)<input id="fb-mark" class="inp" value="${esc(rec.mark || "")}" placeholder="e.g. 11/16 or Level 3"></label>
       <label class="f" style="margin-top:10px">Comment<textarea id="fb-text" placeholder="What went well… Even better if…">${esc(rec.feedback || "")}</textarea></label>
@@ -130,10 +172,54 @@
       if (e.target === m || e.target.closest("[data-close]")) { m.hidden = true; return; }
       if (e.target.closest("[data-savefb]")) {
         const fb = { feedback: $("#fb-text").value, mark: $("#fb-mark").value };
-        try { await window.Store.feedback(uid, id, fb); Object.assign(rec, fb, { fbAt: Date.now() }); row.items[id] = rec; m.hidden = true; window.App.toast("Feedback saved. The student will see it."); draw(); }
+        try { await window.Store.feedback(uid, id, fb); Object.assign(rec, fb, { fbAt: Date.now() }); row.items[id] = rec; m.hidden = true; window.App.toast("Feedback saved. The student will see it."); $("#dash") ? draw() : drawRecord(row); }
         catch (er) { window.App.toast("Couldn't save: " + er.message); }
       }
     };
+  }
+
+  // ---------- one student's full record ----------
+  async function student(app, uid) {
+    if (!window.Store.isTeacher()) { location.hash = "#home"; return; }
+    document.body.dataset.book = "";
+    app.innerHTML = window.Views.topbar([["Teacher dashboard", "#teacher"], ["Student record"]]) + `<main><div id="rec"><div class="wrap" style="padding:40px 0"><p class="muted">Loading record…</p></div></div></main>` + window.Views.foot();
+    app.onclick = e => {
+      const c = e.target.closest("[data-cell]"); if (c) openWork(c.dataset.uid, c.dataset.cell);
+      if (e.target.closest("[data-act=reload]")) student(app, uid);
+    };
+    try {
+      const s = ((state.data || []).find(r => r.s.uid === uid) || {}).s || (await window.Store.students()).find(x => x.uid === uid);
+      if (!s) throw new Error("This student wasn't found");
+      const row = { s, items: await window.Store.itemsFor(uid) };
+      const assign = await window.Store.assignments(s.year);
+      if (!$("#rec") || location.hash !== "#student-" + uid) return;
+      state.year = s.year; state.data = (state.data || []).filter(r => r.s.uid !== uid && r.s.year === s.year).concat(row); state.assign = assign;
+      drawRecord(row);
+    } catch (e) { if ($("#rec")) $("#rec").innerHTML = `<div class="wrap" style="padding:40px 0"><div class="fb bad">Couldn't load this record: ${esc(e.message)}.</div><p><a class="btn ghost" href="#teacher">← Dashboard</a></p></div>`; }
+  }
+  function drawRecord(r) {
+    const it = r.items, y = C.years.find(x => x.id === r.s.year), V = window.Views;
+    const all = y.books.flatMap(b => V.bookLessons(b)), done = all.filter(l => it[l.id]?.complete).length;
+    const ch = all.map(l => it[l.id]?.check).filter(x => x && x.done).map(x => x.score / x.total);
+    const open = id => `data-uid="${esc(r.s.uid)}" data-cell="${esc(id)}"`;
+    const recent = Object.entries(it).filter(([k, x]) => x.updated && info(k)).sort((a, b) => b[1].updated - a[1].updated).slice(0, 10);
+    const qs = Object.entries(it).filter(([k, v]) => k.startsWith("ask-") && v.q).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+    const line = (id, label, kind) => { const x = it[id] || {}, any = Object.keys(x).length, q = kind === "test" ? x.quiz : x.check, fin = kind === "essay" ? x.done : kind === "test" ? x.submitted || (x.quiz && x.quiz.done) : x.complete;
+      const bits = [q && q.done ? `${kind === "test" ? "Quiz" : "Checkpoint"} ${q.score}/${q.total}` : "", kind === "essay" && x.text ? words(x.text) + " words" : "", x.exam && x.exam.text || x.exam2 && x.exam2.text || x.exams ? "exam answer" : "", x.conf ? CONF[x.conf - 1] : "", x.mark ? "Your mark: " + x.mark : x.fbAt ? "feedback given" : ""].filter(Boolean).join(" · ");
+      return `<button class="rec-row" ${open(id)}><span class="rec-t"><b>${esc(label)}</b><small>${any ? esc(bits || "Opened") + " · " + when(x.updated || x.fbAt) : "No work yet"}</small></span><span class="tag ${fin ? "s-done" : any ? "s-started" : "s-none"}">${fin ? "Done" : any ? "Started" : "Not started"}</span></button>`; };
+    $("#rec").innerHTML = `<section class="hero tx" style="padding-bottom:26px"><div class="wrap" style="grid-template-columns:1fr"><div><div class="kicker">${esc(y.name)} · Student record</div><h1>${esc(r.s.name)}</h1>
+      <p class="lead">${esc(r.s.email || "")}<br>Joined ${r.s.created ? new Date(r.s.created).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "–"} · Last active ${ago(lastActive(it))}</p></div></div></section>
+      <section class="band"><div class="wrap">
+      <div class="filters"><a class="btn sm ghost" href="#teacher">← All students</a><button class="btn sm ghost" data-act="reload">Refresh</button></div>
+      <div class="stats"><div class="stat"><div class="v">${done}/${all.length}</div><div class="k">lessons completed</div></div>
+        <div class="stat"><div class="v">${ch.length ? Math.round(ch.reduce((a, x) => a + x, 0) / ch.length * 100) + "%" : "–"}</div><div class="k">average checkpoint score</div></div>
+        <div class="stat"><div class="v">${Object.values(it).filter(x => x.feedback || x.mark).length}</div><div class="k">pieces of feedback from you</div></div></div>
+      ${state.assign.length ? `<h2>Assignments</h2><div class="rec-list">${state.assign.map(a => { const s = statusFor(r, a), t = V.assignTitle(a); return `<button class="rec-row" ${open(a.item)}><span class="rec-t"><b>${esc(t.title)}</b><small>${esc(t.book)} · Due ${esc(V.fmtDue(a.due))}${s.at ? " · Handed in " + when(s.at) : ""}</small></span><span class="tag s-${s.k}">${esc(s.t)}</span></button>`; }).join("")}</div>` : ""}
+      <h2>Latest work</h2>${recent.length ? `<div class="rec-list">${recent.map(([k, x]) => `<button class="rec-row" ${open(k)}><span class="rec-t"><b>${esc(info(k).title)}</b><small>${when(x.updated)}</small></span><span class="rec-go" aria-hidden="true">→</span></button>`).join("")}</div>` : `<p class="muted">No work yet.</p>`}
+      ${y.books.map(b => { const ls = V.bookLessons(b), n = ls.filter(l => it[l.id]?.complete).length; return `<h2>${esc(C.books[b].short)} <small class="muted">${n}/${ls.length} lessons</small></h2>${C.books[b].chapters.map(c => { const cl = ls.filter(l => l.ch === c.n), ct = V.bookTests(b).filter(t => t.ch === c.n), es = essays(b).filter(e => e.id.endsWith("-" + c.n)), ids = cl.concat(ct, es).map(x => x.id), some = ids.some(i => it[i]);
+        return `<details class="rec-ch" ${some ? "open" : ""}><summary><b>Chapter ${c.n}: ${esc(c.title)}</b><small>${cl.filter(l => it[l.id]?.complete).length}/${cl.length}</small></summary><div class="rec-list">${cl.map(l => line(l.id, `${l.ch}.${l.n} ${l.title}`, "lesson")).join("")}${ct.map(t => line(t.id, t.title, "test")).join("")}${es.map(e => line(e.id, e.label, "essay")).join("")}</div></details>`; }).join("")}${V.bookTests(b).filter(t => !t.ch).map(t => `<div class="rec-list">${line(t.id, t.title, "test")}</div>`).join("")}`; }).join("")}
+      ${qs.length ? `<h2>Questions sent to you</h2>${qs.map(([, v]) => `<div class="box w-box"><p><b>${esc(v.q)}</b></p>${v.feedback ? `<p class="small">Your reply: ${esc(v.feedback)}</p>` : `<p class="small muted">Waiting for your reply on the dashboard.</p>`}</div>`).join("")}` : ""}
+      </div></section>`;
   }
 
 
@@ -198,14 +284,5 @@
     catch (e) { window.App.toast("Couldn't delete: " + e.message); }
   }
 
-  function csv() {
-    const d = state.data || [], cs = cols();
-    const head = ["Student", "Email", "Last active", ...cs.map(c => c.label)];
-    const lines = [head, ...d.map(r => [r.s.name, r.s.email, lastActive(r.items) ? new Date(lastActive(r.items)).toLocaleString("en-GB") : "never", ...cs.map(c => { const it = r.items[c.id]; if (!it) return ""; const q = c.kind === "test" ? it.quiz : it.check; return (it.complete ? "done" : "started") + (q && q.done ? " " + q.score + "/" + q.total : ""); })])];
-    const text = lines.map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-    try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = `progress-${state.year}-${state.book}.csv`; a.click(); } catch {}
-    try { navigator.clipboard.writeText(text).then(() => window.App.toast("CSV downloaded and copied to clipboard.")).catch(() => window.App.toast("CSV downloaded.")); } catch { window.App.toast("CSV downloaded."); }
-  }
-
-  window.Teacher = { dashboard };
+  window.Teacher = { dashboard, student };
 })();

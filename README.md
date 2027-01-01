@@ -57,7 +57,7 @@ Sign in with a teacher email, then click **Teacher dashboard**:
 - **Lessons the class found hardest:** lowest checkpoint averages and confidence scores.
 - **Waiting for your feedback:** exam answers and submitted tests you haven't marked yet.
 - **Questions students want to ask in class:** from the lesson exit tickets.
-- **Export CSV:** downloads the grid for your records.
+- **Student records:** tap a student to see everything they have done in both books, with dates, scores, every written answer and your feedback. It is all stored on the website; nothing needs to be downloaded.
 
 ## 4. Files
 

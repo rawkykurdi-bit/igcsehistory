@@ -90,7 +90,12 @@
       if (!fbUser) { this.user = null; return; }
       const { doc, getDoc } = this.F;
       const snap = await getDoc(doc(this.db, "users", fbUser.uid));
-      const d = snap.exists() ? snap.data() : { name: fbUser.email, email: fbUser.email, year: "y10" };
+      let d = snap.exists() ? snap.data() : null;
+      if (!d) { // sign-up was interrupted before the profile was written: finish it, so the teacher can see this student
+        const email = (fbUser.email || "").toLowerCase(), kept = jget("hx_signup_" + email, {});
+        d = { name: kept.name || email, email, year: kept.year || "y10", role: "student", created: Date.now() };
+        if (!isTeacherEmail(email)) try { await this.F.setDoc(doc(this.db, "users", fbUser.uid), d); ls.del("hx_signup_" + email); } catch (e) { console.warn(e); }
+      }
       this.user = Object.assign({ uid: fbUser.uid }, d, { role: isTeacherEmail(fbUser.email) ? "teacher" : (d.role === "teacher" ? "teacher" : "student") });
     },
     current() { return this.user; },
@@ -101,7 +106,9 @@
       const cred = await this.A.createUserWithEmailAndPassword(this.auth, email.trim(), password).catch(e => { throw new Error(nice(e)); });
       const { doc, setDoc } = this.F;
       const prof = { name: name.trim(), email: email.trim().toLowerCase(), year, role: teacher ? "teacher" : "student", created: Date.now() };
+      jset("hx_signup_" + prof.email, { name: prof.name, year: prof.year });
       await setDoc(doc(this.db, "users", cred.user.uid), prof);
+      ls.del("hx_signup_" + prof.email);
       this.user = Object.assign({ uid: cred.user.uid }, prof); return this.user;
     },
     async signIn(email, password) {
@@ -169,6 +176,16 @@
     async listAssignments() { return []; }
   };
 
+  // ---------- unsent work: a copy stays on the device until the cloud confirms it ----------
+  const FB_KEYS = ["feedback", "mark", "fbAt"];
+  const pendKey = uid => "hx_pend_" + uid;
+  const pend = {
+    all: uid => jget(pendKey(uid), {}),
+    add(uid, id, rec) { const p = this.all(uid), at = Date.now(); p[id] = { at, rec }; jset(pendKey(uid), p); return at; },
+    done(uid, id, at) { const p = this.all(uid); if (p[id] && p[id].at <= at) { delete p[id]; Object.keys(p).length ? jset(pendKey(uid), p) : ls.del(pendKey(uid)); } }
+  };
+  const warnUnsaved = () => window.App && window.App.toast("Not saved online yet. Your work is kept on this device and will be sent when the connection is back.");
+
   // ---------- public Store ----------
   const Store = {
     backend: null, cache: {}, // cache of current user's items
@@ -183,7 +200,22 @@
     get mode() { return this.backend.mode; },
     user() { return this.backend.current(); },
     isTeacher() { const u = this.user(); return !!u && u.role === "teacher"; },
-    async refresh() { try { this.cache = await this.backend.getItems(); } catch (e) { console.warn(e); this.cache = {}; } },
+    async refresh() {
+      try { this.cache = await this.backend.getItems(); } catch (e) { console.warn(e); this.cache = {}; }
+      this.sendPending();
+    },
+    // send anything that didn't reach the cloud last time (unless newer work is already there)
+    sendPending() {
+      if (this.backend !== cloud || !cloud.user) return;
+      const uid = cloud.user.uid, p = pend.all(uid);
+      for (const id in p) {
+        const { at, rec } = p[id], cur = this.cache[id] || {};
+        if ((cur.updated || 0) >= at) { pend.done(uid, id, at); continue; }
+        const mine = Object.assign({}, rec); FB_KEYS.forEach(k => delete mine[k]);
+        this.cache[id] = Object.assign({}, cur, mine);
+        cloud.saveItem(id, mine).then(() => pend.done(uid, id, at)).catch(e => console.warn(e));
+      }
+    },
     async signUp(d) { const u = await this.backend.signUp(d); this.cache = {}; return u; },
     async signIn(e, p) { const u = await this.backend.signIn(e, p); await this.refresh(); return u; },
     async signOut() {
@@ -207,14 +239,19 @@
       if (patch.quiz && patch.quiz.done && !(cur.quiz && cur.quiz.done) && !cur.completedAt) patch = Object.assign({}, patch, { completedAt: Date.now() });
       for (const k in patch) next[k] = (patch[k] && typeof patch[k] === "object" && !Array.isArray(patch[k]) && cur[k] && typeof cur[k] === "object") ? Object.assign({}, cur[k], patch[k]) : patch[k];
       this.cache[id] = next;
-      try { await this.backend.saveItem(id, next); return true; } catch (e) { console.warn(e); return false; }
+      if (this.backend !== cloud) { try { await this.backend.saveItem(id, next); return true; } catch (e) { console.warn(e); return false; } }
+      const uid = cloud.user.uid, at = pend.add(uid, id, next), slow = setTimeout(warnUnsaved, 8000);
+      try { await cloud.saveItem(id, next); pend.done(uid, id, at); return true; }
+      catch (e) { console.warn(e); warnUnsaved(); return false; }
+      finally { clearTimeout(slow); }
     },
     students() { return this.backend.listStudents(); },
     itemsFor(uid) { return this.backend.getItems(uid); },
     feedback(uid, id, fb) { return this.backend.saveFeedback(uid, id, fb); },
-    async assignments(year) { try { const a = await this.backend.listAssignments(); return a.filter(x => !year || x.year === year).sort((p, q) => (p.due || "").localeCompare(q.due || "")); } catch (e) { console.warn(e); return []; } },
+    async assignments(year, strict) { try { const a = await this.backend.listAssignments(); return a.filter(x => !year || x.year === year).sort((p, q) => (p.due || "").localeCompare(q.due || "")); } catch (e) { if (strict) throw e; console.warn(e); return []; } },
     saveAssignment(a) { return this.backend.saveAssignment(a); },
     deleteAssignment(id) { return this.backend.deleteAssignment(id); }
   };
+  window.addEventListener("online", () => Store.backend && Store.sendPending());
   window.Store = Store;
 })();
