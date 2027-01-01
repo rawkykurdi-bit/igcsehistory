@@ -5,6 +5,32 @@
   const $ = (s, r = document) => r.querySelector(s);
   let state = { year: "y10", book: "ussr", data: null, assign: [], open: null, form: false };
 
+  // ---------- never trust saved student data: force every field to the type it should be ----------
+  // (a student could write anything into their own record, including code or broken values)
+  const NUMS = new Set(["score", "total", "best", "first", "self", "max", "conf", "updated", "completedAt", "submittedAt", "fbAt", "at", "created"]);
+  const TEXTS = new Set(["eq1", "eq2", "ask", "text", "why", "notes", "q", "feedback", "mark", "lesson", "name", "email", "year", "role"]);
+  const MAPS = new Set(["check", "quiz", "donow", "exam", "exam2", "exams", "act", "place", "pick", "cells", "ans"]);
+  const isMap = v => !!v && typeof v === "object" && !Array.isArray(v);
+  function tidy(o, parent) {
+    const out = {};
+    for (const [k, v] of Object.entries(isMap(o) ? o : {})) {
+      if (v === null || v === undefined || k === "__proto__") continue;
+      if (parent === "cells") out[k] = String(v);
+      else if (parent === "place" || parent === "pick") { if (v !== "" && Number.isFinite(+v)) out[k] = +v; }
+      else if (parent === "ans") out[k] = typeof v === "number" ? v : String(v);
+      else if (parent === "act" || parent === "exams") { if (isMap(v)) out[k] = tidy(v); }
+      else if (NUMS.has(k)) { if (typeof v === "number" && Number.isFinite(v)) out[k] = v; }
+      else if (TEXTS.has(k)) out[k] = typeof v === "object" ? "" : String(v);
+      else if (MAPS.has(k)) { if (isMap(v)) out[k] = tidy(v, k); }
+      else if (k === "seq") { if (Array.isArray(v)) out[k] = v.filter(Number.isInteger); }
+      else if (typeof v === "boolean") out[k] = v;
+    }
+    return out;
+  }
+  const tidyItems = items => Object.fromEntries(Object.entries(items || {}).map(([k, v]) => [k, tidy(v)]));
+  const getStudents = async () => (await window.Store.students()).map(x => Object.assign({ name: "No name", email: "" }, tidy(x), { uid: x.uid }));
+  const getItems = async uid => tidyItems(await window.Store.itemsFor(uid));
+
   async function dashboard(app) {
     if (!window.Store.isTeacher()) { location.hash = "#home"; return; }
     document.body.dataset.book = "";
@@ -45,9 +71,9 @@
   async function load() {
     $("#dash").innerHTML = `<p class="muted">Loading students…</p>`;
     try {
-      const studs = (await window.Store.students()).filter(s => s.year === state.year).sort((a, b) => a.name.localeCompare(b.name));
+      const studs = (await getStudents()).filter(s => s.year === state.year).sort((a, b) => a.name.localeCompare(b.name));
       const failed = [];
-      const items = await Promise.all(studs.map(s => window.Store.itemsFor(s.uid).catch(() => { failed.push(s.name); return {}; })));
+      const items = await Promise.all(studs.map(s => getItems(s.uid).catch(() => { failed.push(s.name); return {}; })));
       state.data = studs.map((s, i) => ({ s, items: items[i] }));
       let noAssign = false;
       state.assign = await window.Store.assignments(state.year, true).catch(() => { noAssign = true; return []; });
@@ -121,7 +147,7 @@
   const CONF = ["Lost", "Unsure", "Getting there", "Confident"];
   const mk = ok => ok ? `<b class="w-ok">✓</b>` : `<b class="w-no">✗</b>`;
   function info(id) {
-    const L = window.LESSONS[id], T = window.TESTS[id], m = id.match(/^ko-([a-z]+)-(\d+)$/), K = m && window.CHAPTERS[m[1] + "-" + m[2]];
+    const own = (o, k) => Object.hasOwn(o, k) ? o[k] : undefined, L = own(window.LESSONS, id), T = own(window.TESTS, id), m = id.match(/^ko-([a-z]+)-(\d+)$/), K = m && window.CHAPTERS[m[1] + "-" + m[2]];
     if (L) return { L, title: `Lesson ${L.ch}.${L.n}: ${L.title}` };
     if (T) return { T, title: T.title };
     if (K) return { K, title: `Chapter ${m[2]} enquiry essay (${C.books[m[1]].short})` };
@@ -130,11 +156,11 @@
   function actBody(a, s) {
     const num = v => v === undefined || v === null || v === "" ? null : +v;
     let b = "";
-    if (s.place) { const xs = a.items.map((it, i) => ({ it, at: num(s.place[i]) })).filter(x => x.at !== null && x.at >= 0); b += xs.map(x => `<li>${mk(x.at === x.it[1])} ${inline(x.it[0])} <span class="muted">→ ${esc(a.buckets[x.at])}</span></li>`).join(""); b = b && `<ul class="w-list">${b}</ul>`; }
-    if (s.pick) { const xs = a.pairs.map((p, i) => ({ p, i, at: num(s.pick[i]) })).filter(x => x.at !== null && a.pairs[x.at]); if (xs.length) b += `<ul class="w-list">${xs.map(x => `<li>${mk(x.at === x.i)} <b>${esc(x.p[0])}</b> <span class="muted">→ ${esc(a.pairs[x.at][1])}</span></li>`).join("")}</ul>`; }
-    if (s.seq) b += `<ol class="w-list">${s.seq.filter(i => a.items[i] !== undefined).map((i, pos) => `<li>${a.t === "order" && s.done ? mk(i === pos) + " " : ""}${inline(a.items[i])}</li>`).join("")}</ol>`;
+    if (s.place && a.items && a.buckets) { const xs = a.items.map((it, i) => ({ it, at: num(s.place[i]) })).filter(x => x.at !== null && x.at >= 0); b += xs.map(x => `<li>${mk(x.at === x.it[1])} ${inline(x.it[0])} <span class="muted">→ ${esc(a.buckets[x.at])}</span></li>`).join(""); b = b && `<ul class="w-list">${b}</ul>`; }
+    if (s.pick && a.pairs) { const xs = a.pairs.map((p, i) => ({ p, i, at: num(s.pick[i]) })).filter(x => x.at !== null && a.pairs[x.at]); if (xs.length) b += `<ul class="w-list">${xs.map(x => `<li>${mk(x.at === x.i)} <b>${esc(x.p[0])}</b> <span class="muted">→ ${esc(a.pairs[x.at][1])}</span></li>`).join("")}</ul>`; }
+    if (s.seq && a.items) b += `<ol class="w-list">${s.seq.filter(i => a.items[i] !== undefined).map((i, pos) => `<li>${a.t === "order" && s.done ? mk(i === pos) + " " : ""}${inline(a.items[i])}</li>`).join("")}</ol>`;
     if (s.why) b += `<p class="small"><b>Reason</b></p>${said(s.why)}`;
-    if (s.cells) b += Object.entries(s.cells).filter(([, v]) => v && v.trim()).map(([k, v]) => { const [r, c] = k.split("_"); return `<p class="small"><b>${inline(a.rows[r] || "")} · ${esc(a.cols[c] || "")}</b></p>${said(v)}`; }).join("");
+    if (s.cells && a.rows && a.cols) b += Object.entries(s.cells).filter(([, v]) => v && v.trim()).map(([k, v]) => { const [r, c] = k.split("_"); return `<p class="small"><b>${inline(a.rows[r] || "")} · ${esc(a.cols[c] || "")}</b></p>${said(v)}`; }).join("");
     if (s.ans && a.qs) b += a.qs.map((q, i) => s.ans[i] && String(s.ans[i]).trim() ? `<p class="small"><b>${i + 1}. ${inline(q.q)}</b></p>${said(s.ans[i])}` : "").join("");
     if (s.notes) b += `<p class="small"><b>Mark and comments on the weak answer</b></p>${said(s.notes)}`;
     if (s.text && s.text.trim()) b += `${a.t === "improve" ? `<p class="small"><b>Improved answer</b></p>` : a.prompt ? `<p class="small"><b>${inline(a.prompt)}</b></p>` : ""}${said(s.text)}<p class="small muted">${words(s.text)} words</p>`;
@@ -155,7 +181,7 @@
     m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Student work"><button class="x" data-close aria-label="Close">×</button>
       <div class="kicker muted">${esc(row.s.name)}</div><h2>${esc(I.title)}</h2>
       <p class="small muted">${Object.keys(rec).length ? `Last worked on ${when(rec.updated)}${rec.completedAt ? ` · Completed ${when(rec.completedAt)}` : ""}${rec.submittedAt ? ` · Submitted ${when(rec.submittedAt)}` : ""}` : "Not started yet."}</p>
-      ${L ? `<p><b>Status:</b> ${rec.complete ? "Complete" : Object.keys(rec).length ? "In progress" : "Not started"} · <b>Confidence:</b> ${rec.conf ? CONF[rec.conf - 1] : "–"}${rec.donow && rec.donow.total ? ` · <b>Do Now:</b> ${rec.donow.score}/${rec.donow.total}` : ""}</p>
+      ${L ? `<p><b>Status:</b> ${rec.complete ? "Complete" : Object.keys(rec).length ? "In progress" : "Not started"} · <b>Confidence:</b> ${rec.conf ? (CONF[rec.conf - 1] || "–") : "–"}${rec.donow && rec.donow.total ? ` · <b>Do Now:</b> ${rec.donow.score}/${rec.donow.total}` : ""}</p>
         <p class="small"><b>First answer to the essential question</b></p>${rec.eq1 ? said(rec.eq1) : `<p class="muted small">Not answered.</p>`}
         <p class="small"><b>Final answer to the essential question</b></p>${rec.eq2 ? said(rec.eq2) : `<p class="muted small">Not answered.</p>`}
         ${quizBody(L.check || [], rec.check, "Checkpoint")}
@@ -188,9 +214,9 @@
       if (e.target.closest("[data-act=reload]")) student(app, uid);
     };
     try {
-      const s = ((state.data || []).find(r => r.s.uid === uid) || {}).s || (await window.Store.students()).find(x => x.uid === uid);
+      const s = ((state.data || []).find(r => r.s.uid === uid) || {}).s || (await getStudents()).find(x => x.uid === uid);
       if (!s) throw new Error("This student wasn't found");
-      const row = { s, items: await window.Store.itemsFor(uid) };
+      const row = { s, items: await getItems(uid) };
       const assign = await window.Store.assignments(s.year);
       if (!$("#rec") || location.hash !== "#student-" + uid) return;
       state.year = s.year; state.data = (state.data || []).filter(r => r.s.uid !== uid && r.s.year === s.year).concat(row); state.assign = assign;
@@ -205,7 +231,7 @@
     const recent = Object.entries(it).filter(([k, x]) => x.updated && info(k)).sort((a, b) => b[1].updated - a[1].updated).slice(0, 10);
     const qs = Object.entries(it).filter(([k, v]) => k.startsWith("ask-") && v.q).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
     const line = (id, label, kind) => { const x = it[id] || {}, any = Object.keys(x).length, q = kind === "test" ? x.quiz : x.check, fin = kind === "essay" ? x.done : kind === "test" ? x.submitted || (x.quiz && x.quiz.done) : x.complete;
-      const bits = [q && q.done ? `${kind === "test" ? "Quiz" : "Checkpoint"} ${q.score}/${q.total}` : "", kind === "essay" && x.text ? words(x.text) + " words" : "", x.exam && x.exam.text || x.exam2 && x.exam2.text || x.exams ? "exam answer" : "", x.conf ? CONF[x.conf - 1] : "", x.mark ? "Your mark: " + x.mark : x.fbAt ? "feedback given" : ""].filter(Boolean).join(" · ");
+      const bits = [q && q.done ? `${kind === "test" ? "Quiz" : "Checkpoint"} ${q.score}/${q.total}` : "", kind === "essay" && x.text ? words(x.text) + " words" : "", x.exam && x.exam.text || x.exam2 && x.exam2.text || x.exams ? "exam answer" : "", x.conf ? (CONF[x.conf - 1] || "") : "", x.mark ? "Your mark: " + x.mark : x.fbAt ? "feedback given" : ""].filter(Boolean).join(" · ");
       return `<button class="rec-row" ${open(id)}><span class="rec-t"><b>${esc(label)}</b><small>${any ? esc(bits || "Opened") + " · " + when(x.updated || x.fbAt) : "No work yet"}</small></span><span class="tag ${fin ? "s-done" : any ? "s-started" : "s-none"}">${fin ? "Done" : any ? "Started" : "Not started"}</span></button>`; };
     $("#rec").innerHTML = `<section class="hero tx" style="padding-bottom:26px"><div class="wrap" style="grid-template-columns:1fr"><div><div class="kicker">${esc(y.name)} · Student record</div><h1>${esc(r.s.name)}</h1>
       <p class="lead">${esc(r.s.email || "")}<br>Joined ${r.s.created ? new Date(r.s.created).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "–"} · Last active ${ago(lastActive(it))}</p></div></div></section>
