@@ -18,12 +18,14 @@
 
   function topbar(crumbs = []) {
     const u = window.Store.user();
-    return `<header class="top"><div class="wrap">
-      <a class="brand" href="#home">${seal(true)}<span class="bt">${esc(CFG.appName)}<small>${esc(CFG.pathway || "")}</small></span></a>
-      <nav class="crumbs" aria-label="Breadcrumb">${crumbs.map(([t, h]) => `<span>›</span>${h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`}`).join("")}</nav>
+    const first = u ? esc(u.name.split(" ")[0]) : "";
+    return `<header class="top tb"><div class="wrap">
+      <a class="tb-brand" href="#home" aria-label="IGCSE History, home">${seal(true)}<span class="tb-word"><b>IGCSE <em>History</em></b><small>${esc(CFG.schoolShort || "BIS")}<i></i>${esc(CFG.pathway || "")}</small></span></a>
+      ${crumbs.length ? `<nav class="tb-crumbs" aria-label="Breadcrumb">${crumbs.map(([t, h]) => h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`).join(`<i>/</i>`)}</nav>` : ""}
       <span class="sp"></span>
-      ${u ? `<div class="who">${window.Store.isTeacher() ? `<a class="btn sm light" href="#teacher">Teacher dashboard</a>` : `<a class="btn sm ghost" href="#progress">My progress</a>`}
-        <span>${esc(u.name.split(" ")[0])}</span><button class="btn sm ghost" data-act="logout">Sign out</button></div>` : ""}
+      ${u ? `<nav class="tb-nav" aria-label="Account">${window.Store.isTeacher() ? `<a class="tb-link" href="#teacher">Teacher dashboard</a>` : `<a class="tb-link" href="#progress">My progress</a>`}
+        <span class="tb-user"><span class="tb-mono" aria-hidden="true">${esc(initials(u.name))}</span><span class="tb-name">${first}</span></span>
+        <button class="tb-out" data-act="logout">Sign out</button></nav>` : ""}
     </div></header>
     ${window.Store.mode === "guest" ? `<div class="mode-banner"><div class="wrap">Guest mode: your work is saved on this device only. Sign out to leave guest mode.</div></div>` : ""}
     ${window.Store.mode === "demo" ? `<div class="mode-banner"><div class="wrap">Demo mode: accounts and progress are saved on this device only. Connect Firebase in <b>js/config.js</b> so students can sign in from anywhere and you can track every student.</div></div>` : ""}`;
