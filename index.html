@@ -6,6 +6,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IGCSE History</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#140f0a">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="IGCSE History">
+<meta name="mobile-web-app-capable" content="yes">
+
 <meta name="claude:search" content="A study app for Pearson Edexcel International GCSE History (Modular) students. Students sign in, choose Year 10 or Year 11, pick a book and work through illustrated lessons in book order, each with an essential question, activities, checkpoint quizzes, sources and exam practice. Teachers see class progress and give feedback. Works like an online course or learning platform.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,5 +92,6 @@
 <script src="whynow.js?v=0102c"></script>
 <script src="help.js?v=0102c"></script>
 <script src="app.js?v=0102c"></script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 </body>
 </html>
