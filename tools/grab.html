@@ -8,13 +8,16 @@ pre{white-space:pre-wrap;background:#fff;margin:0;font:12px monospace}
 // ?t=title1|title2|title3|title4  shows 4 large;  ?meta=title|title... prints licence JSON
 const P=new URLSearchParams(location.search);
 const api=p=>fetch("https://commons.wikimedia.org/w/api.php?origin=*&format=json&formatversion=2&action=query&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1400&"+p).then(r=>r.json());
-(async()=>{
+(async()=>{const F=await (await fetch("final.json?"+Date.now())).json();
+if(P.get("ids")){P.set("t",P.get("ids").split(",").map(i=>F[i]).join("|"))}
+if(P.get("metaall")){P.set("meta",Object.values(F).join("|"))}
+window.F=F;
 if(P.get("meta")){const ts=P.get("meta").split("|");const out={};
  for(let i=0;i<ts.length;i+=40){const j=await api("titles="+encodeURIComponent(ts.slice(i,i+40).join("|")));
   const norm={};(j.query.normalized||[]).forEach(n=>norm[n.to]=n.from);
   for(const p of j.query.pages){const m=(p.imageinfo&&p.imageinfo[0].extmetadata)||{};
    const strip=s=>(s||"").replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim().slice(0,70);
-   out[norm[p.title]||p.title]=[strip(m.LicenseShortName&&m.LicenseShortName.value),strip(m.Artist&&m.Artist.value),p.missing?"MISSING":""];}}
+   const T=norm[p.title]||p.title;out[Object.keys(F).find(k=>F[k]==T)||T]=[strip(m.LicenseShortName&&m.LicenseShortName.value),strip(m.Artist&&m.Artist.value),p.missing?"MISSING":""];}}
  document.body.style.overflow="auto";document.body.innerHTML="<pre>"+JSON.stringify(out)+"</pre>";return;}
 const ts=P.get("t").split("|");const j=await api("titles="+encodeURIComponent(ts.join("|")));
 const norm={};(j.query.normalized||[]).forEach(n=>norm[n.to]=n.from);const by={};
