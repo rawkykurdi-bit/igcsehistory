@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>if(location.hostname.indexOf("github.io")>-1){location.replace("https://igcsehistory.web.app/"+location.hash)}</script>
+<script>if(location.hostname.indexOf("github.io")>-1){var q="";try{var x=localStorage.getItem("ih-display");if(x)q="?d="+encodeURIComponent(x)}catch(e){}location.replace("https://igcsehistory.web.app/"+q+location.hash)}else{try{var m=location.search.match(/[?&]d=([^&]*)/);if(m){var v=decodeURIComponent(m[1]);JSON.parse(v);localStorage.setItem("ih-display",v);history.replaceState(null,"",location.pathname+location.hash)}}catch(e){}}</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
