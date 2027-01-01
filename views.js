@@ -30,7 +30,7 @@
     ${window.Store.mode === "guest" ? `<div class="mode-banner"><div class="wrap">Guest mode: your work is saved on this device only. Sign out to leave guest mode.</div></div>` : ""}
     ${window.Store.mode === "demo" ? `<div class="mode-banner"><div class="wrap">Demo mode: accounts and progress are saved on this device only. Connect Firebase in <b>js/config.js</b> so students can sign in from anywhere and you can track every student.</div></div>` : ""}`;
   }
-  const foot = () => `<footer class="foot"><div class="wrap">${esc(CFG.schoolName)} · ${esc(C.spec)} · Lessons follow the order of the Pearson Edexcel student books. Maps, charts and illustrations are original; historical photographs are public domain (US government and Library of Congress collections, via Wikimedia Commons).</div></footer>`;
+  const foot = () => `<footer class="foot"><div class="wrap">${esc(CFG.schoolName)} · ${esc(C.spec)} · Lessons follow the order of the Pearson Edexcel student books. Maps, charts and illustrations are original; historical photographs are public domain (US government and Library of Congress collections, via Wikimedia Commons). Book photos via Wikimedia Commons: Spasskaya Tower by Юрий Д.К. (CC BY 4.0); Reichstag by Jürgen Matern (CC BY-SA 3.0); Empire State Building by Eric Kilby (CC BY-SA 2.0); UN General Assembly hall by Patrick Gruban (CC BY-SA 2.0).</div></footer>`;
 
   // ---------------- ASSIGNMENTS (student side) ----------------
   function assignTitle(a) {
@@ -157,7 +157,39 @@
           </div>
         </div>
       </div>
-      <nav class="hx-books wrap" aria-label="Books">${C.years.flatMap(y => y.books.map(id => { const b = C.books[id]; const m = (b.title.match(/(\d{4})\s*[–-]\s*c?(\d{2,4})/) || []); return `<a href="#book-${esc(id)}"><small>${esc(y.name)}</small><b>${esc(b.short)}</b><span>${m[1] ? esc(m[1] + "–" + m[2]) : ""}</span></a>`; })).join("")}</nav>
+<div class="hx-paint" aria-hidden="true"><svg viewBox="0 0 1600 520" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <filter id="brush" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".012 .06" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="26"/></filter>
+          <filter id="brush2" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".02 .12" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>
+          <filter id="grainy"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .18 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe8db" stop-opacity="0"/><stop offset=".35" stop-color="#f2c9a0" stop-opacity=".55"/><stop offset=".6" stop-color="#e58f7a"/><stop offset=".8" stop-color="#8d4b6b"/><stop offset="1" stop-color="#2a1d33"/></linearGradient>
+          <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe3a8"/><stop offset=".6" stop-color="#f6b469" stop-opacity=".8"/><stop offset="1" stop-color="#f6b469" stop-opacity="0"/></radialGradient>
+          <radialGradient id="bronze" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#f3d39a"/><stop offset=".35" stop-color="#b9833f"/><stop offset=".8" stop-color="#5b3a1c"/><stop offset="1" stop-color="#2d1c0f"/></radialGradient>
+          <linearGradient id="rod" x1="0" x2="1"><stop offset="0" stop-color="#3b2714"/><stop offset=".5" stop-color="#a8773d"/><stop offset="1" stop-color="#2b1b0d"/></linearGradient>
+        </defs>
+        <rect width="1600" height="520" fill="url(#sky)"/>
+        <circle cx="1210" cy="250" r="120" fill="url(#sun)"/>
+        <g filter="url(#brush)">
+          <path d="M0 300 C220 250 380 330 600 285 S1000 230 1250 290 1520 260 1600 275 V520 H0Z" fill="#c9746d" opacity=".75"/>
+          <path d="M0 345 C260 300 460 380 760 330 S1180 300 1400 350 1560 330 1600 335 V520 H0Z" fill="#6f8f8a" opacity=".85"/>
+          <path d="M0 395 C300 360 520 420 820 385 S1260 360 1600 400 V520 H0Z" fill="#3f5d63"/>
+        </g>
+        <g filter="url(#brush2)" opacity=".9">
+          <path d="M-20 420 C200 405 420 440 700 425 S1200 410 1620 440 V520 H-20Z" fill="#2b2a3f"/>
+          <path d="M0 468 C380 455 760 480 1100 465 S1500 470 1600 478 V520 H0Z" fill="#1c1622"/>
+        </g>
+        <g opacity=".55" filter="url(#brush2)"><path d="M120 360 l18 -70 l16 70Z M205 372 l12 -48 l11 48Z M1440 380 l14 -56 l13 56Z" fill="#2f4a47"/></g>
+        <g class="hx-sculpt">
+          <rect x="62" y="250" width="5" height="180" rx="2.5" fill="url(#rod)"/>
+          <ellipse cx="64.5" cy="248" rx="8" ry="12" fill="url(#bronze)"/>
+          <rect x="84" y="290" width="3.5" height="140" rx="2" fill="url(#rod)" opacity=".85"/>
+          <circle cx="1020" cy="330" r="46" fill="url(#bronze)"/>
+          <circle cx="1090" cy="352" r="22" fill="url(#bronze)" opacity=".9"/>
+          <path d="M960 330 A60 60 0 0 1 1080 300" stroke="#c99a57" stroke-width="3" fill="none" opacity=".7"/>
+        </g>
+        <rect width="1600" height="520" filter="url(#grainy)" opacity=".6"/>
+      </svg></div>
+            <nav class="hx-books wrap" aria-label="Books">${C.years.flatMap(y => y.books.map(id => { const b = C.books[id]; const m = (b.title.match(/(\d{4})\s*[–-]\s*c?(\d{2,4})/) || []); return `<a href="#book-${esc(id)}" class="bk-${esc(id)}"><i class="bk-ph" style="background-image:url(photo-book-${esc(id)}.jpg)"></i><small>${esc(y.name)}</small><b>${esc(b.short)}</b><span>${m[1] ? esc(m[1] + "–" + m[2]) : ""}</span></a>`; })).join("")}</nav>
       </section>
       ${isT ? "" : `<section class="band hw-band" id="hw" hidden></section>`}
       <section class="band hx-classes"><div class="wrap">
@@ -166,7 +198,7 @@
         <a class="hx-class" href="#${y.id}">
           <div class="hx-ctop"><span class="hx-cyear">${esc(y.name.replace("Year ", ""))}</span><div><small>Year</small><b>${esc(y.unit.split("(")[0].trim())}</b></div>${u.year === y.id && !isT ? `<em>Your class</em>` : ""}</div>
           <p>${esc(y.blurb)}</p>
-          <ul>${y.books.map(id => { const bk = C.books[id]; const m = (bk.title.match(/(\d{4})\s*[–-]\s*c?(\d{2,4})/) || []); return `<li><b>${esc(bk.short)}</b><span>${m[1] ? esc(m[1] + "–" + m[2]) : ""}</span></li>`; }).join("")}</ul>
+          <ul>${y.books.map(id => { const bk = C.books[id]; const m = (bk.title.match(/(\d{4})\s*[–-]\s*c?(\d{2,4})/) || []); return `<li><i class="li-ph" style="background-image:url(photo-book-${esc(id)}.jpg)"></i><b>${esc(bk.short)}</b><span>${m[1] ? esc(m[1] + "–" + m[2]) : ""}</span></li>`; }).join("")}</ul>
           <span class="hx-cgo">Open ${esc(y.name)} <i>→</i></span>
         </a>`).join("")}</div></div></section></main>` + foot();
     if (!isT) drawHomework(app, u);
