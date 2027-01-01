@@ -23,7 +23,8 @@
       <a class="tb-brand" href="#home" aria-label="IGCSE History, home">${seal(true)}<span class="tb-word"><b>IGCSE <em>History</em></b><small>${esc(CFG.schoolShort || "BIS")}<i></i>${esc(CFG.pathway || "")}</small></span></a>
       ${crumbs.length ? `<nav class="tb-crumbs" aria-label="Breadcrumb">${crumbs.map(([t, h]) => h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`).join(`<i>/</i>`)}</nav>` : ""}
       <span class="sp"></span>
-      ${u ? `<nav class="tb-nav" aria-label="Account">${window.Store.isTeacher() ? `<a class="tb-link" href="#teacher">Teacher dashboard</a>` : `<a class="tb-link" href="#progress">My progress</a>`}
+      ${u && window.Help ? `<div class="tb-help"><button class="tb-ico" data-help="search" aria-label="Search the course">${window.Help.ICON.search}<span>Search</span><kbd>/</kbd></button><button class="tb-ico tb-ask" data-help="ask" aria-label="Ask a question">${window.Help.ICON.ask}<span>Ask</span></button></div>` : ""}
+      ${u ? `<nav class="tb-nav" aria-label="Account">${window.Store.isTeacher() ? `<a class="tb-link" href="#teacher"><span class="tb-long">Teacher dashboard</span><span class="tb-short">Dashboard</span></a>` : `<a class="tb-link" href="#progress"><span class="tb-long">My progress</span><span class="tb-short">Progress</span></a>`}
         <span class="tb-user"><span class="tb-mono" aria-hidden="true">${esc(initials(u.name))}</span><span class="tb-name">${first}</span></span>
         <button class="tb-out" data-act="logout">Sign out</button></nav>` : ""}
     </div></header>
@@ -311,8 +312,20 @@
       </div></main>` + foot();
   }
 
+  function lessonNav(L, list, idx) {
+    const prev = list[idx - 1], nxt = list[idx + 1];
+    const test = Object.values(window.TESTS || {}).find(t => t.book === L.book && t.ch === L.ch);
+    const lastInCh = !nxt || nxt.ch !== L.ch;
+    const card = (href, dir, kick, title, cls = "") => `<a class="ln-card ln-${dir} ${cls}" href="${href}"><span class="ln-k">${dir === "prev" ? "← " : ""}${kick}${dir === "next" ? " →" : ""}</span><span class="ln-t">${esc(title)}</span></a>`;
+    const p = prev ? card("#" + prev.id, "prev", `Previous · Lesson ${prev.ch}.${prev.n}`, prev.title) : card("#book-" + L.book, "prev", "Back to", (C.books[L.book] || {}).title || "Book contents");
+    let n;
+    if (lastInCh && test) n = card("#" + test.id, "next", `Next · Chapter ${L.ch} test`, test.title || "Chapter test", "ln-test") + (nxt ? `<a class="ln-skip" href="#${nxt.id}">or skip to Lesson ${nxt.ch}.${nxt.n} →</a>` : "");
+    else if (nxt) n = card("#" + nxt.id, "next", `Next · Lesson ${nxt.ch}.${nxt.n}`, nxt.title);
+    else n = card("#rev-" + L.book, "next", "Finished the book · Revision", "Revise the whole book");
+    return `<nav class="lnav" aria-label="Lesson navigation">${p}<div class="ln-nx">${n}</div></nav>`;
+  }
   // ---------------- LESSON ----------------
-  const STAGES = [["think", "Think"], ["learn", "Learn"], ["do", "Do"], ["check", "Check"], ["exam", "Exam practice"], ["review", "In class"]];
+  const STAGES = [["think", "Think"], ["learn", "Learn"], ["do", "Do"], ["check", "Check"], ["exam", "Exam practice"], ["review", "Reflect"]];
   function lesson(app, id) {
     const L = window.LESSONS[id], b = C.books[L.book], y = C.years.find(x => x.id === b.year);
     document.body.dataset.book = L.book;
@@ -336,8 +349,9 @@
       <section class="lesson-hero"><div class="wrap"><div class="kicker">Chapter ${L.ch} · Lesson ${L.ch}.${L.n}${L.pages ? " · Book pages " + esc(L.pages) : ""}</div>
         <h1>${esc(L.title)}</h1>
         <div class="eqbox"><div class="lab">Essential question</div><q>${esc(L.eq)}</q></div>
+        ${window.WHYNOW && window.WHYNOW[id] && window.Help ? `<button class="wn-btn" data-whynow="${id}">${window.Help.ICON.globe}<span>Why it matters today</span></button>` : ""}
         <nav class="steps" aria-label="Lesson steps">${STAGES.map(([k, t], i) => `<a href="javascript:void 0" data-stage="${k}"><b>${i + 1}</b>${t}</a>`).join("")}</nav></div></section>
-      <div class="wrap lesson-body"><div id="stagebox"></div>
+      <div class="wrap lesson-body"><div class="lb-main"><div id="stagebox"></div>${lessonNav(L, list, idx)}</div>
         <aside class="side">
           <div class="box"><h4>By the end of this lesson you will…</h4><ul class="objs">${L.objectives.map(o => `<li>${inline(o)}</li>`).join("")}</ul></div>
           ${L.terms && L.terms.length ? `<div class="box"><h4>Key terms</h4><dl class="terms">${L.terms.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("")}</dl></div>` : ""}
@@ -366,7 +380,7 @@
       if (k === "do") h += `<div class="stage-tag">Step 3 · Do</div><h2>Your turn</h2>${L.do.map((a, i) => `<div class="act"><h3>${esc(a.title)}</h3><p class="how">${inline(a.how || "")}</p>${a.src ? srcHTML(a.src) : ""}${(a.srcs || []).map(srcHTML).join("")}<div data-actbox="${i}"></div></div>`).join("")}${tn("do")}`;
       if (k === "check") h += `<div class="stage-tag">Step 4 · Check</div><h2>Checkpoint</h2><p>Quick questions to check you've got the key ideas. You'll see why each answer is right or wrong.</p><div id="quizbox"></div>${tn("check")}`;
       if (k === "exam") h += `<div class="stage-tag">Step 5 · Exam practice</div><h2>Mini exam practice</h2><p>A real exam-style question on this lesson. Write your answer, then use the mark scheme to mark it. Your teacher can see it and give feedback.</p><div id="exambox"></div>${L.exam2 ? `<h3 style="margin-top:28px">Second question: a different question type</h3><div id="exambox2"></div>` : ""}${tn("exam")}`;
-      if (k === "review") h += `<div class="stage-tag">Step 6 · In class</div><h2>Bring this to class</h2>
+      if (k === "review") h += `<div class="stage-tag">Step 6 · Reflect</div><h2>Reflect on what you've learned</h2>
           <div class="callout"><h4>Discussion</h4><ol>${L.review.discuss.map(d => `<li>${inline(d)}</li>`).join("")}</ol></div>
           ${L.review.task ? `<div class="callout tip"><h4>Class task</h4>${paras(L.review.task)}</div>` : ""}
           <div class="act"><h3>Back to the essential question</h3><p class="how"><b>${esc(L.eq)}</b></p>
@@ -374,7 +388,7 @@
             <textarea id="eq2" placeholder="Now I think… because…">${esc(r.eq2 || "")}</textarea><span class="saved"></span></div>
           <div class="act"><h3>Exit ticket</h3><p class="how">How confident do you feel about this lesson?</p>
             <div class="selfmark" id="conf">${["Lost", "Unsure", "Getting there", "Confident"].map((t, i) => `<button data-c="${i + 1}" class="${r.conf === i + 1 ? "on" : ""}" style="padding:0 12px">${t}</button>`).join("")}</div>
-            <label class="f">A question I want to ask in class (optional)<input id="askq" class="inp" value="${esc(r.ask || "")}"></label></div>
+            <label class="f">A question I want to ask my teacher in class (optional)<input id="askq" class="inp" value="${esc(r.ask || "")}"></label></div>
           ${tn("review")}
           <div style="margin-top:20px">${r.complete ? `<span class="chip done" style="font-size:15px;padding:8px 14px">✓ Lesson complete</span>` : `<button class="btn" data-act="finish">Finish lesson</button>`}</div>`;
       h += `<div class="nextrow">${backBtn}${nextBtn || (nxt ? `<a class="btn" href="#${nxt.id}">Next lesson: ${esc(nxt.title)} →</a>` : `<a class="btn" href="#book-${b.id}">Back to the book</a>`)}</div>`;
@@ -419,6 +433,11 @@
     }
     document.onkeydown = e => { if (!document.body.classList.contains("present")) return; if (e.key === "ArrowRight") app.querySelector("[data-act=pnext]")?.click(); if (e.key === "ArrowLeft") app.querySelector("[data-act=pprev]")?.click(); if (e.key === "Escape") present(false); };
     nav(stage);
+    try { // arrived from a search result: open the right step and scroll to the section
+      const j = JSON.parse(sessionStorage.getItem("hx_jump") || "null");
+      if (j && j.id === id) { sessionStorage.removeItem("hx_jump"); if (j.stage && j.stage !== stage) nav(j.stage);
+        if (j.h) setTimeout(() => { const h = [...box.querySelectorAll("h3")].find(x => x.textContent.trim() === j.h.trim()); if (h) { h.scrollIntoView({ behavior: "smooth", block: "start" }); h.classList.add("hx-flash"); setTimeout(() => h.classList.remove("hx-flash"), 2600); } }, 250); }
+    } catch (e) {}
   }
 
   function srcHTML(s) {
@@ -461,7 +480,7 @@
         ${r.ls.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Lesson</th><th>Status</th><th>Checkpoint</th><th>Exam self-mark</th><th>Confidence</th></tr></thead><tbody>
         ${r.ls.map(l => { const x = window.Store.item(l.id); return `<tr><td><a href="#${l.id}">${l.ch}.${l.n} ${esc(l.title)}</a></td><td>${status(l.id) === "done" ? "✓ Done" : status(l.id) === "part" ? "In progress" : "–"}</td>
           <td>${x.check && x.check.done ? x.check.score + "/" + x.check.total : "–"}</td><td>${x.exam && x.exam.self != null ? x.exam.self + "/" + x.exam.max : "–"}</td><td>${x.conf ? ["Lost", "Unsure", "Getting there", "Confident"][x.conf - 1] : "–"}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="muted">Lessons coming soon.</p>`}</div>`).join("")}
-      ${fb.length ? `<h2>Teacher feedback</h2>${fb.map(([k, v]) => { const L = window.LESSONS[k] || window.TESTS[k]; return `<div class="feedback-box"><b>${esc(L ? L.title : k)}${v.mark ? " · " + esc(v.mark) : ""}</b><p style="margin:6px 0 0">${esc(v.feedback)}</p></div>`; }).join("")}` : ""}
+      ${fb.length ? `<h2>Teacher feedback</h2>${fb.map(([k, v]) => { const L = window.LESSONS[k] || window.TESTS[k]; return `<div class="feedback-box"><b>${esc(L ? L.title : (v.kind === "ask" ? "Your question: " + (v.q || "") : k))}${v.mark ? " · " + esc(v.mark) : ""}</b><p style="margin:6px 0 0">${esc(v.feedback)}</p></div>`; }).join("")}` : ""}
       </div></section></main>` + foot();
   }
 

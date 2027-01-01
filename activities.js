@@ -200,5 +200,5 @@
     count();
   }
 
-  window.A = { activity, quiz, exam, LEVELS, debounce };
+  window.A = { activity, quiz, exam, LEVELS, ADVICE, debounce };
 })();

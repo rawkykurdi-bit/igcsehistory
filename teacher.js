@@ -33,6 +33,10 @@
       if (e.target.closest("[data-act=newa]")) { state.form = !state.form; drawAssign(); }
       if (e.target.closest("[data-act=cancela]")) { state.form = false; drawAssign(); }
       if (e.target.closest("[data-act=savea]")) saveAssign();
+      const rp = e.target.closest("[data-act=reply]");
+      if (rp) { const uid = rp.dataset.uid, id = rp.dataset.qid, ta = app.querySelector(`[data-replybox="${CSS.escape(uid + "|" + id)}"]`), txt = (ta && ta.value || "").trim();
+        if (!txt) return window.App.toast("Write a reply first.");
+        rp.disabled = true; Promise.resolve(window.Store.feedback(uid, id, { feedback: txt })).then(() => { const row = state.data.find(r => r.s.uid === uid); if (row) row.items[id] = Object.assign({}, row.items[id], { feedback: txt, fbAt: Date.now() }); window.App.toast("Reply sent"); draw(); }).catch(() => { rp.disabled = false; window.App.toast("Couldn't send the reply. Try again."); }); }
       const del = e.target.closest("[data-dela]"); if (del) delAssign(del.dataset.dela);
       const op = e.target.closest("[data-opena]"); if (op) { state.open = state.open === op.dataset.opena ? null : op.dataset.opena; drawAssign(); }
     };
@@ -74,6 +78,8 @@
     const asks = d.flatMap(r => lessonCols.map(c => ({ who: r.s.name, l: c.label, q: r.items[c.id]?.ask, uid: r.s.uid, id: c.id })).filter(x => x.q && x.q.trim()));
     const toMark = d.flatMap(r => cs.map(c => { const it = r.items[c.id]; const has = it && ((it.exam && it.exam.done) || (it.exam2 && it.exam2.done) || it.submitted); return has && !it.fbAt ? { who: r.s.name, l: c.label, uid: r.s.uid, id: c.id } : null; }).filter(Boolean));
 
+    const helpQs = d.flatMap(r => Object.entries(r.items || {}).filter(([k, v]) => k.startsWith("ask-") && v && v.q).map(([k, v]) => ({ who: r.s.name, uid: r.s.uid, id: k, v }))).sort((a, b) => (!!a.v.feedback - !!b.v.feedback) || (b.v.at || 0) - (a.v.at || 0));
+    const waitingQs = helpQs.filter(x => !x.v.feedback).length;
     $("#dash").innerHTML = `
       <div class="stats">
         <div class="stat"><div class="v">${d.length}</div><div class="k">students in ${esc(state.year === "y10" ? "Year 10" : "Year 11")}</div></div>
@@ -89,6 +95,11 @@
         <div class="box"><h4>Lessons the class found hardest</h4>${weak.length ? weak.map(p => `<p><b>${esc(p.c.label)}</b><br><span class="small muted">Checkpoint ${Math.round(p.avg * 100)}% · ${p.n} students${p.conf ? " · confidence " + p.conf.toFixed(1) + "/4" : ""}</span></p>`).join("") : `<p class="muted small">No checkpoint results yet.</p>`}</div>
         <div class="box"><h4>Waiting for your feedback</h4>${toMark.length ? toMark.slice(0, 12).map(x => `<p><button class="btn sm ghost" data-uid="${esc(x.uid)}" data-cell="${esc(x.id)}">Mark</button> ${esc(x.who)} · <span class="small">${esc(x.l)}</span></p>`).join("") : `<p class="muted small">All caught up.</p>`}</div>
         <div class="box"><h4>Questions students want to ask in class</h4>${asks.length ? asks.slice(0, 12).map(a => `<p><b>${esc(a.who)}</b> <span class="small muted">(${esc(a.l)})</span><br>${esc(a.q)}</p>`).join("") : `<p class="muted small">None yet.</p>`}</div>
+      </div>
+      <div class="box hq" style="margin-top:26px"><h4>Questions sent with “Ask my teacher” ${waitingQs ? `<span class="pill">${waitingQs} waiting</span>` : ""}</h4>
+        <p class="small muted">Students send these from the Ask helper when it can't find an answer. Your reply appears in their Ask panel and on their progress page.</p>
+        ${helpQs.length ? helpQs.slice(0, 40).map(x => { const L = x.v.lesson && window.LESSONS[x.v.lesson]; return `<div class="hq-item ${x.v.feedback ? "done" : ""}"><p><b>${esc(x.who)}</b> <span class="small muted">${L ? "· Lesson " + L.ch + "." + L.n + " " + esc(L.title) : ""}${x.v.at ? " · " + new Date(x.v.at).toLocaleDateString() : ""}</span></p><p class="hq-q">${esc(x.v.q)}</p>
+          <textarea class="inp" rows="2" data-replybox="${esc(x.uid)}|${esc(x.id)}" placeholder="Write a reply…">${esc(x.v.feedback || "")}</textarea><button class="btn sm" data-act="reply" data-uid="${esc(x.uid)}" data-qid="${esc(x.id)}">${x.v.feedback ? "Update reply" : "Send reply"}</button></div>`; }).join("") : `<p class="muted small">No questions yet.</p>`}
       </div>`;
   }
 
