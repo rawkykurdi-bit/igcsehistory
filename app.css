@@ -937,3 +937,28 @@ body:not([data-book]),body[data-book=""]{--tone:#1c1622;--glow:rgba(229,143,122,
 .lthumb{overflow:visible!important}
 .lt-in{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:inherit}
 .lthumb b{right:-6px!important;bottom:-4px!important}
+/* ---------- rotating history quotes ---------- */
+.hx-front{justify-content:flex-start;padding-top:46px;padding-bottom:64px}
+.hx-qhead{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.hx-shuffle{all:unset;box-sizing:border-box;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:#8a1f2b;border:1px solid rgba(138,31,43,.22);cursor:pointer;opacity:.75;transition:opacity .2s,background .2s,transform .5s}
+.hx-shuffle:hover,.hx-shuffle:focus-visible{opacity:1;background:rgba(138,31,43,.08)}
+.hx-shuffle:focus-visible{outline:2px solid #b8893a;outline-offset:2px}
+.hx-shuffle.spin{transform:rotate(180deg)}
+.hx-quote{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:0;position:relative;z-index:1;transition:opacity .28s ease,transform .28s ease}
+.hx-quote.out{opacity:0;transform:translateY(6px)}
+.hx-quote blockquote{margin:0;font:italic 400 24px/1.36 var(--serif);color:#16120d;letter-spacing:-.005em;text-wrap:pretty}
+.hx-quote.q-mid blockquote{font-size:21px;line-height:1.38}
+.hx-quote.q-long blockquote{font-size:18px;line-height:1.42}
+.hx-quote cite{font:600 11px/1.5 var(--body);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:#7b6a4f}
+.hx-quote cite i{font-style:normal;letter-spacing:.08em;opacity:.8}
+@media(prefers-reduced-motion:reduce){.hx-quote,.hx-shuffle{transition:none}}
+.foot-q{margin:0 0 12px;font:italic 400 15px/1.5 var(--serif);color:#4a3f30;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot-q q{quotes:"\201C" "\201D"}
+.foot-q span{font:600 10.5px/1 var(--body);font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:#8a7a5f;margin-left:8px}
+.foot-q span::before{content:"— "}
+@media(max-width:700px){.foot-q{white-space:normal}}
+.boot p.boot-q{max-width:min(520px,86vw);margin:22px auto 0!important;font:italic 400 16px/1.5 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;color:#4a3f30!important;animation:bootfade .9s .6s both}
+.boot-q:empty{display:none}
+.boot-q span{display:block;margin-top:8px;font:700 10.5px/1 var(--body);font-style:normal;letter-spacing:.22em;text-transform:uppercase;color:#8a7a5f}
+:root[data-theme="dark"] .foot-q{color:#d9cfbf}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .foot-q{color:#d9cfbf}}

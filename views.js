@@ -30,7 +30,10 @@
     ${window.Store.mode === "guest" ? `<div class="mode-banner"><div class="wrap">Guest mode: your work is saved on this device only. Sign out to leave guest mode.</div></div>` : ""}
     ${window.Store.mode === "demo" ? `<div class="mode-banner"><div class="wrap">Demo mode: accounts and progress are saved on this device only. Connect Firebase in <b>js/config.js</b> so students can sign in from anywhere and you can track every student.</div></div>` : ""}`;
   }
-  const foot = () => `<footer class="foot"><div class="wrap">${esc(CFG.schoolName)} · ${esc(C.spec)} · Lessons follow the order of the Pearson Edexcel student books. Maps, charts and illustrations are original; historical photographs are public domain (US government and Library of Congress collections, via Wikimedia Commons). Book photos via Wikimedia Commons: Spasskaya Tower by Юрий Д.К. (CC BY 4.0); Reichstag by Jürgen Matern (CC BY-SA 3.0); Empire State Building by Eric Kilby (CC BY-SA 2.0); UN General Assembly hall by Patrick Gruban (CC BY-SA 2.0).</div></footer>`;
+  const QS = () => window.Quotes;
+  function quoteHTML(i) { const q = QS().list[i]; return `<div class="hx-quote ${QS().size(q)}" aria-live="polite"><blockquote>${esc(q.text)}</blockquote><cite>${esc(q.author)}${q.source ? `, <i>${esc(q.source)}</i>` : ""}</cite></div>`; }
+  function footQuote() { if (!window.Quotes) return ""; const q = QS().list[QS().pickShort()]; return `<p class="foot-q"><q>${esc(q.text)}</q> <span>${esc(q.author)}</span></p>`; }
+  const foot = () => `<footer class="foot"><div class="wrap">${footQuote()}${esc(CFG.schoolName)} · ${esc(C.spec)} · Lessons follow the order of the Pearson Edexcel student books. Maps, charts and illustrations are original; historical photographs come from Wikimedia Commons, each credited with its photographer and licence beneath it. Book photos via Wikimedia Commons: Spasskaya Tower by Юрий Д.К. (CC BY 4.0); Reichstag by Jürgen Matern (CC BY-SA 3.0); Empire State Building by Eric Kilby (CC BY-SA 2.0); UN General Assembly hall by Patrick Gruban (CC BY-SA 2.0).</div></footer>`;
 
   // ---------------- ASSIGNMENTS (student side) ----------------
   function assignTitle(a) {
@@ -121,6 +124,7 @@
   // ---------------- HOME: pick year ----------------
   function home(app) {
     document.body.dataset.book = "";
+    const QI = QS().pickMain();
     const u = window.Store.user(), isT = window.Store.isTeacher();
     const myYear = C.years.find(y => y.id === u.year) || C.years[0];
     const myLessons = myYear.books.flatMap(bookLessons);
@@ -147,9 +151,8 @@
           <div class="hx-flip-in">
             <div class="hx-face hx-front">
               <img class="hx-crestbg" src="${esc(CFG.crest)}" alt="">
-              <small>Why we study history</small>
-              <blockquote>History is the witness of the times, the light of truth, the life of memory and the teacher of life.</blockquote>
-              <cite>Cicero, <i>De Oratore</i>, 55 BC</cite>
+              <div class="hx-qhead"><small>Why we study history</small><button type="button" class="hx-shuffle" aria-label="Show another quote" title="Another quote"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 7h11l-3-3M20 17H9l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+              ${quoteHTML(QI)}
               ${T0.name ? `<span class="hx-fliphint">Meet your teacher <i>↻</i></span>` : ""}
             </div>
             ${T0.name ? `<div class="hx-face hx-back"><div class="hx-frame"><span class="mono">${esc(initials(T0.name))}</span>${photo("ph")}</div>
@@ -202,6 +205,11 @@
           <span class="hx-cgo">Open ${esc(y.name)} <i>→</i></span>
         </a>`).join("")}</div></div></section></main>` + foot();
     if (!isT) drawHomework(app, u);
+    const sh = app.querySelector(".hx-shuffle");
+    if (sh) sh.addEventListener("click", e => { e.stopPropagation(); const box = app.querySelector(".hx-quote"); if (!box || box.classList.contains("out")) return;
+      box.classList.add("out"); sh.classList.add("spin"); setTimeout(() => sh.classList.remove("spin"), 500);
+      setTimeout(() => { const d = document.createElement("div"); d.innerHTML = quoteHTML(QS().pickMain()); const nb = d.firstElementChild; nb.classList.add("out"); box.replaceWith(nb); requestAnimationFrame(() => requestAnimationFrame(() => nb.classList.remove("out"))); }, 280); });
+    if (sh) sh.addEventListener("keydown", e => e.stopPropagation());
     const fl = app.querySelector(".hx-flip");
     if (fl && T0.name) { const t = () => { fl.classList.toggle("on"); fl.setAttribute("aria-pressed", fl.classList.contains("on")); };
       fl.addEventListener("click", t); fl.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } }); }
