@@ -78,7 +78,7 @@
               <p class="lx3-lead">Every lesson from class in one place. Prepare at home, practise for the exam and track your progress.</p>
             </div>
             <ol class="lx3-books">${C.years.flatMap(y => y.books).map((id, i) => { const bk = C.books[id]; const m = (bk.title.match(/(\d{4})\s*[–-]\s*c?(\d{2,4})/) || []); return `<li style="--img:url('lx-${esc(id)}.jpg')"><i>${["I","II","III","IV"][i] || i + 1}</i><b>${esc(bk.short)}</b><em>${m[1] ? esc(m[1] + "–" + m[2]) : ""}</em></li>`; }).join("")}</ol>
-            <div class="lx3-foot"><span class="lx3-by">${T0.name ? `<small>Created by</small>${esc(T0.name)}` : ""}</span><span class="lx3-credit">Sir William Orpen, <i>The Signing of Peace in the Hall of Mirrors</i>, 1919</span></div>
+            <div class="lx3-foot"><span class="lx3-by">${T0.name ? `<small>Created by</small>${esc(T0.name)}` : ""}</span><span class="lx3-credit">Image: Sir William Orpen, <i>The Signing of Peace in the Hall of Mirrors</i>, 1919</span></div>
           </div>
         </div>
         <div class="login-panel"><div class="lp3-orn" aria-hidden="true"><span></span>International GCSE · History<span></span></div><div class="tabs" role="tablist">
