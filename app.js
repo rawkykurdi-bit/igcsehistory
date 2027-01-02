@@ -19,6 +19,7 @@
         if (h === "teacher") return window.Teacher.dashboard(app);
         if (h.startsWith("student-")) return window.Teacher.student(app, h.slice(8));
         if (h === "progress") return window.Views.progress(app);
+        if (h === "cards" && window.Cards) return window.Cards.view(app);
         window.Views.home(app);
       } catch (e) { console.error(e); app.innerHTML = `<div class="wrap" style="padding:40px"><h2>Something went wrong</h2><p>${window.V.esc(e.message)}</p><a class="btn" href="#home">Home</a></div>`; }
       finally { window.scrollTo(0, 0); }

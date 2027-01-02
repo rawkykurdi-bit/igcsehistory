@@ -16,6 +16,7 @@
           <label>Class<select id="f-year">${C.years.map(y => `<option value="${y.id}" ${y.id === state.year ? "selected" : ""}>${esc(y.name)}</option>`).join("")}</select></label>
           <label>Book<select id="f-book"></select></label>
           <button class="btn sm ghost" data-act="reload">Refresh</button>
+          <button class="btn sm ghost" data-act="backup" title="Download a copy of every student's records">Back up all records</button>
         </div>
         <p class="small muted dash-note" id="dash-note" role="status"></p>
         <div id="today"></div>
@@ -28,6 +29,7 @@
     $("#f-book").onchange = e => { state.book = e.target.value; draw(); };
     app.onclick = e => {
       if (e.target.closest("[data-act=reload]")) load();
+      if (e.target.closest("[data-act=backup]")) backup(e.target.closest("[data-act=backup]"));
       const c = e.target.closest("[data-cell]"); if (c) { openWork(c.dataset.uid, c.dataset.cell); return; }
       if (e.target.closest("[data-act=newa]")) { state.form = !state.form; drawAssign(); }
       if (e.target.closest("[data-act=cancela]")) { state.form = false; drawAssign(); }
@@ -40,6 +42,34 @@
       const op = e.target.closest("[data-opena]"); if (op) { state.open = state.open === op.dataset.opena ? null : op.dataset.opena; drawAssign(); }
     };
     load();
+  }
+
+  // ---------- Backup: every student, both years, all their work ----------
+  async function backup(btn) {
+    const V = window.Views, day = new Date().toISOString().slice(0, 10);
+    btn.disabled = true; const label = btn.textContent; btn.textContent = "Backing up…";
+    try {
+      const studs = (await window.Store.students()).sort((a, b) => (a.year || "").localeCompare(b.year || "") || (a.name || "").localeCompare(b.name || ""));
+      const failed = [], items = await Promise.all(studs.map(s => window.Store.itemsFor(s.uid).catch(() => { failed.push(s.name); return null; })));
+      const assign = await window.Store.assignments(null, false);
+      const full = { app: "IGCSE History", exportedAt: new Date().toISOString(), students: studs.map((s, i) => ({ profile: s, items: items[i] || {} })), assignments: assign };
+      const dl = (name, data, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); };
+      dl(`IGCSE History backup ${day}.json`, JSON.stringify(full, null, 1), "application/json");
+      // spreadsheet summary
+      const q = v => { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      const books = C.years.flatMap(y => y.books);
+      const head = ["Name", "Email", "Year", "Joined", "Last active"].concat(books.flatMap(b => [C.books[b].short + " lessons done", C.books[b].short + " average checkpoint %", C.books[b].short + " tests submitted"]));
+      const rows = studs.map((s, i) => {
+        const it = items[i] || {}, last = Math.max(0, ...Object.values(it).map(x => (x && x.updated) || 0));
+        return [s.name, s.email, (C.years.find(y => y.id === s.year) || {}).name || s.year, s.created ? new Date(s.created).toLocaleDateString("en-GB") : "", last ? new Date(last).toLocaleString("en-GB") : ""].concat(books.flatMap(b => {
+          const ls = V.bookLessons(b), ts = V.bookTests(b), ch = ls.map(l => (it[l.id] || {}).check).filter(c => c && c.done).map(c => c.score / c.total);
+          return [ls.filter(l => (it[l.id] || {}).complete).length + " of " + ls.length, ch.length ? Math.round(ch.reduce((a, c) => a + c, 0) / ch.length * 100) : "", ts.filter(t => (it[t.id] || {}).submitted).length + " of " + ts.length];
+        }));
+      });
+      dl(`IGCSE History summary ${day}.csv`, "\ufeff" + [head].concat(rows).map(r => r.map(q).join(",")).join("\r\n"), "text/csv");
+      window.App.toast(failed.length ? `Backed up, but couldn't read: ${failed.join(", ")}` : `Backed up ${studs.length} student${studs.length === 1 ? "" : "s"}: two files downloaded.`);
+    } catch (e) { window.App.toast("Backup failed: " + e.message); }
+    btn.disabled = false; btn.textContent = label;
   }
 
   async function load() {

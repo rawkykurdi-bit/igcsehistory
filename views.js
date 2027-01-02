@@ -199,7 +199,7 @@
             <nav class="hx-books wrap" aria-label="Books">${C.years.flatMap(y => y.books.map(id => { const b = C.books[id]; const m = (b.title.match(/(\d{4})\s*[–-]\s*c?(\d{2,4})/) || []); return `<a href="#book-${esc(id)}" class="bk-${esc(id)}"><i class="bk-ph" style="background-image:url(photo-book-${esc(id)}.jpg)"></i><small>${esc(y.name)}</small><b>${esc(b.short)}</b><span>${m[1] ? esc(m[1] + "–" + m[2]) : ""}</span></a>`; })).join("")}</nav>
       </section>
       ${isT ? "" : `<section class="band hw-band" id="hw" hidden></section>`}
-      <section class="band hx-classes"><div class="wrap">
+      ${isT ? `<section class="band hx-classes"><div class="wrap">
         <div class="hx-sechead"><span>Courses</span><h2>Choose your class</h2></div>
         <div class="hx-cgrid">${C.years.map(y => `
         <a class="hx-class" href="#${y.id}">
@@ -207,7 +207,7 @@
           <p>${esc(y.blurb)}</p>
           <ul>${y.books.map(id => { const bk = C.books[id]; const m = (bk.title.match(/(\d{4})\s*[–-]\s*c?(\d{2,4})/) || []); return `<li><i class="li-ph" style="background-image:url(photo-book-${esc(id)}.jpg)"></i><b>${esc(bk.short)}</b><span>${m[1] ? esc(m[1] + "–" + m[2]) : ""}</span></li>`; }).join("")}</ul>
           <span class="hx-cgo">Open ${esc(y.name)} <i>→</i></span>
-        </a>`).join("")}</div></div></section></main>` + foot();
+        </a>`).join("")}</div></div></section>` : yourClass(myYear)}</main>` + foot();
     if (!isT) drawHomework(app, u);
     const sh = app.querySelector(".hx-shuffle");
     if (sh) sh.addEventListener("click", e => { e.stopPropagation(); const box = app.querySelector(".hx-quote"); if (!box || box.classList.contains("out")) return;
@@ -217,6 +217,31 @@
     const fl = app.querySelector(".hx-flip");
     if (fl && T0.name) { const t = () => { fl.classList.toggle("on"); fl.setAttribute("aria-pressed", fl.classList.contains("on")); };
       fl.addEventListener("click", t); fl.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } }); }
+  }
+
+  // Student home: their own class, with progress for each book (no repeat of the book row above)
+  function yourClass(y) {
+    const other = C.years.find(z => z.id !== y.id);
+    const card = id => {
+      const bk = C.books[id], ls = bookLessons(id), ts = bookTests(id), done = ls.filter(l => status(l.id) === "done").length;
+      const nx = ls.find(l => status(l.id) !== "done"), pct = ls.length ? Math.round(done / ls.length * 100) : 0;
+      const m = (bk.title.match(/(\d{4})\s*[–-]\s*c?(\d{2,4})/) || []);
+      const tdone = ts.filter(t => window.Store.item(t.id).submitted || (window.Store.item(t.id).quiz || {}).done).length;
+      return `<div class="yc-book">
+        <a class="yc-ph" href="#book-${esc(id)}" style="background-image:url(photo-book-${esc(id)}.jpg)" aria-label="${esc(bk.short)}"></a>
+        <div class="yc-body">
+          <div class="yc-top"><a href="#book-${esc(id)}"><b>${esc(bk.short)}</b></a><span>${m[1] ? esc(m[1] + "–" + m[2]) : ""}</span></div>
+          <div class="yc-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(bk.short)} progress"><i style="width:${pct}%"></i></div>
+          <div class="yc-nums"><span><b>${done}</b> of ${ls.length} lessons</span><span><b>${tdone}</b> of ${ts.length} tests</span></div>
+          ${nx ? `<a class="yc-next" href="#${esc(nx.id)}"><small>${done ? "Next" : "Start"}</small>${nx.ch}.${nx.n} ${esc(nx.title)} <i>→</i></a>` : `<span class="yc-next done">All lessons complete ✓</span>`}
+        </div></div>`;
+    };
+    return `<section class="band yc"><div class="wrap">
+      <div class="hx-sechead"><span>Your class</span><h2>${esc(y.name)} <em>· ${esc(y.unit.split("(")[0].trim())}</em></h2></div>
+      <div class="yc-grid">${y.books.map(card).join("")}</div>
+      <a class="yc-cards" href="#cards"><span class="yc-cards-ico" aria-hidden="true">Aa</span><span><b>Flashcards</b><small>Key terms, dates and people · 5 minutes a day</small></span><i>→</i></a>
+      <div class="yc-foot"><a href="#${esc(y.id)}">Open ${esc(y.name)} <i>→</i></a>${other ? `<a class="yc-other" href="#${esc(other.id)}">Browse ${esc(other.name)}</a>` : ""}</div>
+    </div></section>`;
   }
 
   // ---------------- YEAR: pick book ----------------
