@@ -1522,3 +1522,17 @@ kbd{font-family:var(--body)}
 .sm-box small{display:block;font:700 13px/1 "Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif;color:#e9c27e;margin-bottom:8px}
 .sm-box p{margin:0;font:400 18px/1.85 "Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif}
 @media print{.sm-row{display:none}}
+
+/* ===================== simpler English switch ===================== */
+.simp-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 18px;padding:10px 14px;background:var(--paper);border-radius:12px;max-width:72ch}
+.simp-bar>span{font:700 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.simp-seg{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:999px;border:1px solid var(--line)}
+.simp-seg button{border:0;background:none;color:var(--ink);padding:8px 16px;min-height:38px;border-radius:999px;font:600 14px var(--body);cursor:pointer}
+.simp-seg button.on{background:var(--ink);color:var(--bg)}
+.prose.is-simple{font-size:1.06em;line-height:1.75}
+/* answers at each level */
+.lvx-a{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px 16px;margin:12px 0}
+.lvx-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+.lvx-h b{font:700 16px var(--head);color:var(--accent)}
+.lvx-h span{font:700 14px var(--body);font-variant-numeric:tabular-nums;color:var(--muted)}
+.lvx-why{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--warn-soft);font-size:14.5px}

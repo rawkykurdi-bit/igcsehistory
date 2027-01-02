@@ -221,6 +221,7 @@
         <p class="small">What mark do you think you got?</p>
         <div class="selfmark">${Array.from({ length: L.marks + 1 }, (_, i) => `<button data-m="${i}" class="${st.self === i ? "on" : ""}">${i}</button>`).join("")}</div>
         ${x.model ? `<details class="reveal"><summary>Read a model answer</summary>${window.V.paras(x.model)}</details>` : ""}
+        ${(window.LEVELED || {})[x.q] ? `<details class="reveal lvx"><summary>See this answer written at each level</summary><p class="small muted">The same question answered at different levels, with a note on why each answer gets its mark.</p>${window.LEVELED[x.q].map(a => `<div class="lvx-a"><div class="lvx-h"><b>${esc(a.lv)}</b><span>${esc(a.mk)}</span></div>${window.V.paras(a.t)}<p class="lvx-why"><b>Why this level:</b> ${esc(a.why)}</p></div>`).join("")}</details>` : ""}
       </div>
       <p class="small muted" data-lock ${st.text.trim().split(/\s+/).length > 30 || teacher ? "hidden" : ""}>Write at least 30 words to unlock the mark scheme and model answer.</p>
     </div></div>`;
