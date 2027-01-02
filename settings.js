@@ -1,9 +1,22 @@
 /* Display settings: theme, text size, reading font, line spacing, reduced motion. Saved on this device. */
 (function () {
   const KEY = "ih-display";
-  const DEF = { theme: "system", size: "m", font: "default", spacing: "normal", motion: "full" };
-  function load() { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return Object.assign({}, DEF); } }
-  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  const DEF = { theme: "system", size: "auto", font: "default", spacing: "normal", motion: "full" };
+  function load() { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); if (!o.v2) { if (o.size === "m") o.size = "auto"; o.v2 = 1; } return Object.assign({}, DEF, o); } catch (e) { return Object.assign({}, DEF); } }
+  /* Automatic size: scale the whole page to the screen it is shown on, and keep re-fitting when the window or orientation changes. */
+  function autoZoom() {
+    const w = window.innerWidth || 1280, h = window.innerHeight || 800;
+    const coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+    let z = 1;
+    if (w < 360) z = 0.94;
+    else if (w >= 1440) z = Math.min(1.45, 1 + (w - 1440) / 4000);
+    if (coarse && w >= 1600) z = Math.min(1.75, z * 1.15);      /* interactive whiteboards and smart TVs are read from across a room */
+    if (h < 480 && w > h) z = Math.min(z, 0.92);                /* phones held sideways */
+    document.documentElement.style.setProperty("--auto-z", z.toFixed(3));
+  }
+  let rz = 0; const refit = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(autoZoom); };
+  autoZoom(); window.addEventListener("resize", refit, { passive: true }); window.addEventListener("orientationchange", refit);
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(Object.assign({ v2: 1 }, s))); } catch (e) {} }
   function apply(s) {
     const r = document.documentElement;
     if (s.theme === "system") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", s.theme);
@@ -14,7 +27,7 @@
 
   const OPTS = [
     ["theme", "Appearance", [["system", "Automatic"], ["light", "Light"], ["dark", "Dark"]]],
-    ["size", "Text size", [["s", "Small"], ["m", "Normal"], ["l", "Large"], ["xl", "Extra large"]]],
+    ["size", "Text size", [["auto", "Fit screen"], ["s", "Small"], ["m", "Normal"], ["l", "Large"], ["xl", "Extra large"]]],
     ["font", "Reading font", [["default", "Standard"], ["readable", "Easy-read"]]],
     ["spacing", "Line spacing", [["normal", "Normal"], ["relaxed", "Relaxed"]]],
     ["motion", "Animations", [["full", "On"], ["reduced", "Off"]]]

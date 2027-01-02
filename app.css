@@ -1536,3 +1536,27 @@ kbd{font-family:var(--body)}
 .lvx-h b{font:700 16px var(--head);color:var(--accent)}
 .lvx-h span{font:700 14px var(--body);font-variant-numeric:tabular-nums;color:var(--muted)}
 .lvx-why{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--warn-soft);font-size:14.5px}
+
+/* ===================== fit every screen: phones to smart boards ===================== */
+:root[data-size=auto] body{zoom:var(--auto-z,1)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){:root:not([data-motion=reduced]){scroll-behavior:smooth}}
+img,video{max-width:100%}
+img{height:auto}
+button,a,[role=button],summary,select,input,label{touch-action:manipulation}
+.prose,.src,.act,.box,.lvx-a,.sm-box,.mcq,.exam{overflow-wrap:break-word}
+table{max-width:100%}
+.boot,.login,.login2{min-height:100vh;min-height:100dvh}
+/* phones with notches and rounded corners */
+.top{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.ds-btn{right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom))}
+.ds-panel{right:max(18px,env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom));max-height:calc(100dvh - 110px);overflow:auto}
+body{padding-bottom:env(safe-area-inset-bottom)}
+/* the display panel keeps five text sizes on one row where there is room, and wraps neatly where there isn't */
+.ds-seg button{min-width:56px}
+/* tablets and small laptops: keep the top bar inside the screen */
+@media(min-width:621px) and (max-width:1000px){
+  .tb .wrap{gap:10px}.tb-name{display:none}.tb-word small{display:none}
+  .tb-link,.tb-out{padding:9px 8px;font-size:13px}.tb-nav{gap:2px}.tb-user{padding:0 8px;margin:0}
+}
+.tb .wrap{min-width:0}.tb-brand{min-width:0;flex:0 1 auto}.tb-word{min-width:0}.tb-word b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
