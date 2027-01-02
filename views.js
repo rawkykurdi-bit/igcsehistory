@@ -449,7 +449,7 @@
         if (missing.length) { window.App.toast("Complete " + missing.join(" and ") + " first."); return; }
         await save({ complete: true, completedAt: Date.now() }); window.App.toast("Lesson complete! Well done."); nav("review");
       }
-      if (e.target.closest("[data-act=present]")) present(true);
+      if (e.target.closest("[data-act=present]")) { if (window.Present) window.Present.open(id); else present(true); }
       if (e.target.closest("[data-act=exitpresent]")) present(false);
       if (e.target.closest("[data-act=pnext]")) { const i = STAGES.findIndex(x => x[0] === stage); if (i < STAGES.length - 1) nav(STAGES[i + 1][0]); }
       if (e.target.closest("[data-act=pprev]")) { const i = STAGES.findIndex(x => x[0] === stage); if (i > 0) nav(STAGES[i - 1][0]); }
