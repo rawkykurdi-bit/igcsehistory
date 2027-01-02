@@ -50,7 +50,7 @@ addLessons([
       v: { t: "flow", items: [["1917", "Russian Revolution"], ["1919", "Strikes and bombs"], ["Nov 1919–Jan 1920", "Palmer Raids: thousands arrested"], ["1 May 1920", "Predicted revolution doesn't happen"], ["After", "Palmer discredited; suspicion remains"]] } }
   ],
   do: [
-    { t: "order", title: "Sequence the Red Scare", how: "Put the events in order.", items: ["Russian Revolution", "Wave of strikes and letter bombs", "Bomb at Palmer's house", "Palmer Raids begin", "Predicted May Day revolution fails"] },
+    { t: "order", title: "Sequence the Red Scare", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Russian Revolution", "Wave of strikes and letter bombs", "Bomb at Palmer's house", "Palmer Raids begin", "Predicted May Day revolution fails"] },
     { t: "write", title: "Justified or not?", how: "Weigh the evidence.", prompt: "Were the Palmer Raids a justified response to a real threat? Explain your view.", starters: ["There was a real threat because…", "However, the raids…", "Overall…"] }
   ],
   check: [

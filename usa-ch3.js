@@ -16,7 +16,7 @@ addLessons([
       v2: { t: "photo", src: "photo-wallstreet.jpg", title: "Crowds on Wall Street", sub: "New York, October 1929", credit: "Library of Congress (via Wikimedia Commons)", caption: "Anxious crowds gathered outside the New York Stock Exchange as share prices collapsed." } }
   ],
   do: [
-    { t: "order", title: "How the bubble burst", how: "Put the chain in order.", items: ["People buy shares on the margin", "Share prices rise far above companies' real value", "Signs of over-production appear", "Big investors start selling", "Panic selling on Black Thursday and Black Tuesday", "Investors who borrowed are ruined"] },
+    { t: "order", title: "How the bubble burst", how: "Tap the events in the order they happened, starting with the earliest.", items: ["People buy shares on the margin", "Share prices rise far above companies' real value", "Signs of over-production appear", "Big investors start selling", "Panic selling on Black Thursday and Black Tuesday", "Investors who borrowed are ruined"] },
     { t: "rank", title: "Most important cause?", how: "Rank the causes of the Crash.", items: ["Speculation", "Buying on the margin", "Over-production", "Uneven distribution of wealth", "Loss of confidence"], justify: "Explain your top choice." }
   ],
   check: [
@@ -79,7 +79,7 @@ addLessons([
       v: { t: "stats", items: [["≈ 50%", "fall in industrial production, 1929–32"], ["38 cents", "price of a bushel of wheat in 1932"], ["≈ 12.8 million", "unemployed in 1933 (24.9%)"]] } }
   ],
   do: [
-    { t: "order", title: "How the Dust Bowl happened", how: "Put the chain in order.", items: ["Grassland ploughed up for wheat", "Long drought in the 1930s", "Dry topsoil has nothing to hold it", "Strong winds create dust storms", "Farms ruined; families migrate west"] },
+    { t: "order", title: "How the Dust Bowl happened", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Grassland ploughed up for wheat", "Long drought in the 1930s", "Dry topsoil has nothing to hold it", "Strong winds create dust storms", "Farms ruined; families migrate west"] },
     { t: "write", title: "Human or natural?", how: "Weigh it up.", prompt: "Was the Dust Bowl a natural disaster or a human-made one? Explain your view.", starters: ["Natural factors included…", "Human factors included…", "Overall…"] }
   ],
   check: [

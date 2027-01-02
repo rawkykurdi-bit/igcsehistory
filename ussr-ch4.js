@@ -138,7 +138,7 @@ addLessons([
       box: { h: "Exam link", p: "The book's Part (b) example (pp. 85–86) asks you to explain two **effects** of Stalin's policies towards ethnic minorities. Effects could include: loss of life and culture; increased central control; resentment that later weakened the USSR.", tip: true } }
   ],
   do: [
-    { t: "order", title: "From tolerance to terror", how: "Put these events in order.", items: ["Korenizatsiya promotes local languages", "Famine devastates Ukraine and Kazakhstan", "Koreans deported to Central Asia", "Russian made compulsory in all schools", "Volga Germans deported"] },
+    { t: "order", title: "From tolerance to terror", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Korenizatsiya promotes local languages", "Famine devastates Ukraine and Kazakhstan", "Koreans deported to Central Asia", "Russian made compulsory in all schools", "Volga Germans deported"] },
     { t: "table", title: "Causes and effects", how: "Complete the table for each policy.", cols: ["Why Stalin did it", "Effect on the minority"], rows: ["Russification of schools (1938)", "Purges of national Communist leaders", "Deportation of Koreans (1937)"] }
   ],
   check: [

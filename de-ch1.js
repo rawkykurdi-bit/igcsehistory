@@ -18,7 +18,7 @@ addLessons([
       box: { h: "Big idea", p: "The Republic was born in **defeat**, **hunger** and **revolution**, and many Germans linked it with national humiliation from the very first day.", tip: true } }
   ],
   do: [
-    { t: "order", title: "Sequence the revolution", how: "Put the events in order.", items: ["The 1918 spring offensive fails", "Sailors mutiny at Kiel", "Workers' and soldiers' councils set up", "The Kaiser abdicates", "The armistice is signed"] },
+    { t: "order", title: "Sequence the revolution", how: "Tap the events in the order they happened, starting with the earliest.", items: ["The 1918 spring offensive fails", "Sailors mutiny at Kiel", "Workers' and soldiers' councils set up", "The Kaiser abdicates", "The armistice is signed"] },
     { t: "write", title: "The stab-in-the-back myth", how: "Think about how people felt in November 1918.", prompt: "Why did so many Germans believe the 'stab in the back' myth? Why was it dangerous for the new Republic?", starters: ["Many Germans believed it because…", "The army had not…", "This was dangerous because…"] }
   ],
   check: [
@@ -144,7 +144,7 @@ addLessons([
       v2: { t: "bars", title: "The price of a loaf of bread in Berlin", data: [["Dec 1918", 0.54], ["Dec 1922", 163], ["Jan 1923", 250], ["Jul 1923", 3465]], unit: "Marks (by September 1923 it was 1.5 million; by November 201,000 million)", note: "student book p.18 and standard estimates" } }
   ],
   do: [
-    { t: "order", title: "Chain of causes", how: "Put the chain of events in order to explain how hyperinflation happened.", items: ["Germany falls behind with reparations", "France and Belgium occupy the Ruhr", "Workers in the Ruhr go on strike (passive resistance)", "The government prints money to pay the strikers", "Prices soar and the mark becomes worthless"] },
+    { t: "order", title: "Chain of causes", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Germany falls behind with reparations", "France and Belgium occupy the Ruhr", "Workers in the Ruhr go on strike (passive resistance)", "The government prints money to pay the strikers", "Prices soar and the mark becomes worthless"] },
     { t: "sort", title: "Winners and losers", how: "Who gained and who lost from hyperinflation?", buckets: ["Gained", "Lost"],
       items: [["A pensioner with savings in the bank", 1], ["A businessman who had borrowed money", 0], ["A worker paid weekly wages", 1], ["An American tourist with dollars", 0], ["A farmer selling food", 0], ["A middle-class family with savings", 1]] }
   ],

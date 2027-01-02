@@ -15,7 +15,7 @@ addLessons([
     { h: "Consequences: a one-party state", v: { t: "timeline", items: [["April 1933", "Jews and political opponents removed from the civil service"], ["2 May 1933", "**Trade unions abolished**; replaced by the German Labour Front"], ["14 July 1933", "**Law against the Formation of New Parties**: Germany becomes a one-party state"], ["January 1934", "State parliaments abolished; Germany run from Berlin"]] } }
   ],
   do: [
-    { t: "order", title: "From Chancellor to dictator", how: "Put the steps in order.", items: ["Hitler becomes Chancellor", "The Reichstag Fire", "Decree suspending civil rights", "March 1933 election", "Enabling Act passed", "Trade unions abolished", "Other parties banned"] },
+    { t: "order", title: "From Chancellor to dictator", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Hitler becomes Chancellor", "The Reichstag Fire", "Decree suspending civil rights", "March 1933 election", "Enabling Act passed", "Trade unions abolished", "Other parties banned"] },
     { t: "write", title: "Who burned the Reichstag?", how: "Weigh the possibilities.", prompt: "Does it matter who started the Reichstag Fire? Explain your answer.", starters: ["It matters because…", "However, what mattered most was how Hitler…", "This shows that…"] }
   ],
   check: [
@@ -195,7 +195,7 @@ addLessons([
       box: { h: "Remember", p: "These events happened to real people. When you write about them, use accurate terms and treat the victims with respect.", tip: true } }
   ],
   do: [
-    { t: "order", title: "How persecution escalated", how: "Put these in order.", items: ["Boycott of Jewish shops", "Jews banned from the civil service", "Nuremberg Laws", "Jewish businesses taken over", "Kristallnacht", "Jewish children expelled from schools"] },
+    { t: "order", title: "How persecution escalated", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Boycott of Jewish shops", "Jews banned from the civil service", "Nuremberg Laws", "Jewish businesses taken over", "Kristallnacht", "Jewish children expelled from schools"] },
     { t: "write", title: "Step by step", how: "Explain the pattern.", prompt: "Why do you think the Nazis persecuted the Jews step by step, rather than all at once?", starters: ["Gradual steps meant that…", "Each step made the next one…", "Propaganda helped by…"] }
   ],
   check: [

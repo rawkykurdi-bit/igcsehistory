@@ -16,7 +16,7 @@ addLessons([
       v: { t: "pyramid", title: "Principles of UN peacekeeping (from 1973)", levels: [["Self-defence only", "minimum force"], ["Impartiality", "favour neither side"], ["Consent", "of the parties involved"]] } }
   ],
   do: [
-    { t: "order", title: "Sequence", how: "Put these events in order.", items: ["UNEF set up after Suez", "Nasser asks UNEF to leave", "Six-Day War", "Resolution 242", "Yom Kippur War", "Resolution 338"] },
+    { t: "order", title: "Sequence", how: "Tap the events in the order they happened, starting with the earliest.", items: ["UNEF set up after Suez", "Nasser asks UNEF to leave", "Six-Day War", "Resolution 242", "Yom Kippur War", "Resolution 338"] },
     { t: "write", title: "Why vague?", how: "Think about diplomacy.", prompt: "Why might Resolution 242 have been written vaguely? Was this a strength or a weakness?", starters: ["It was vague so that…", "This was a strength because…", "But it was a weakness because…"] }
   ],
   check: [
@@ -74,7 +74,7 @@ addLessons([
       v: { t: "web", title: "Why the UN succeeded in 1989–90", center: "Success", nodes: [["Cold War ending", "superpowers cooperated"], ["Cubans left Angola", "New York Accords"], ["South Africa changing", "costly war, sanctions"], ["Clear plan", "Resolution 435"], ["Civilians too", "police, election staff"]] } }
   ],
   do: [
-    { t: "order", title: "The road to independence", how: "Put these in order.", items: ["League mandate to South Africa", "UN ends the mandate", "ICJ rules South Africa's presence illegal", "Resolution 435", "New York Accords", "UNTAG supervises elections", "Namibian independence"] },
+    { t: "order", title: "The road to independence", how: "Tap the events in the order they happened, starting with the earliest.", items: ["League mandate to South Africa", "UN ends the mandate", "ICJ rules South Africa's presence illegal", "Resolution 435", "New York Accords", "UNTAG supervises elections", "Namibian independence"] },
     { t: "rank", title: "Why did success come in 1989?", how: "Rank the reasons.", items: ["The end of the Cold War", "Cuban troops leaving Angola", "Pressure on South Africa", "UNTAG's good organisation", "SWAPO's struggle"], justify: "Explain your top choice." }
   ],
   check: [

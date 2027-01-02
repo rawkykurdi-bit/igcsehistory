@@ -24,7 +24,7 @@
       ${crumbs.length ? `<nav class="tb-crumbs" aria-label="Breadcrumb">${crumbs.map(([t, h]) => h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`).join(`<i>/</i>`)}</nav>` : ""}
       <span class="sp"></span>
       ${u && window.Help ? `<div class="tb-help"><button class="tb-ico" data-help="search" aria-label="Search the course">${window.Help.ICON.search}<span>Search</span><kbd>/</kbd></button><button class="tb-ico tb-ask" data-help="ask" aria-label="Ask a question">${window.Help.ICON.ask}<span>Ask</span></button></div>` : ""}
-      ${u ? `<nav class="tb-nav" aria-label="Account">${window.Store.isTeacher() ? `<a class="tb-link" href="#teacher"><span class="tb-long">Teacher dashboard</span><span class="tb-short">Dashboard</span></a>` : `<a class="tb-link" href="#progress"><span class="tb-long">My progress</span><span class="tb-short">Progress</span></a>`}
+      ${u ? `<nav class="tb-nav" aria-label="Account">${window.Store.isTeacher() ? `<a class="tb-link" href="#teacher"><span class="tb-long">Teacher dashboard</span><span class="tb-short">Dashboard</span></a>` : `<button class="tb-bell" data-nfopen aria-label="Messages from your teacher"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="tb-badge"></span></button><a class="tb-link" href="#progress"><span class="tb-long">My progress</span><span class="tb-short">Progress</span></a>`}
         <span class="tb-user"><span class="tb-mono" aria-hidden="true">${esc(initials(u.name))}</span><span class="tb-name">${first}</span></span>
         <button class="tb-out" data-act="logout">Sign out</button></nav>` : ""}
     </div></header>
@@ -78,7 +78,7 @@
               <p class="lx3-lead">Every lesson from class in one place. Prepare at home, practise for the exam and track your progress.</p>
             </div>
             <ol class="lx3-books">${C.years.flatMap(y => y.books).map((id, i) => { const bk = C.books[id]; const m = (bk.title.match(/(\d{4})\s*[–-]\s*c?(\d{2,4})/) || []); return `<li style="--img:url('lx-${esc(id)}.jpg')"><i>${["I","II","III","IV"][i] || i + 1}</i><b>${esc(bk.short)}</b><em>${m[1] ? esc(m[1] + "–" + m[2]) : ""}</em></li>`; }).join("")}</ol>
-            <div class="lx3-foot"><span>${T0.name ? esc(T0.name) : ""}</span><span class="lx3-credit">Sir William Orpen, <i>The Signing of Peace in the Hall of Mirrors</i>, 1919</span></div>
+            <div class="lx3-foot"><span class="lx3-by">${T0.name ? `<small>Created by</small>${esc(T0.name)}` : ""}</span><span class="lx3-credit">Sir William Orpen, <i>The Signing of Peace in the Hall of Mirrors</i>, 1919</span></div>
           </div>
         </div>
         <div class="login-panel"><div class="lp3-orn" aria-hidden="true"><span></span>International GCSE · History<span></span></div><div class="tabs" role="tablist">
@@ -495,8 +495,11 @@
       return { b, ls, ts, done, avg, tdone, fb };
     });
     const otherFb = Object.entries(cache).filter(([k, v]) => v.feedback && k.startsWith("ask-") && !bookOf(k, v));
-    app.innerHTML = topbar([["My progress"]]) + `<main><section class="hero ph-paint"><div class="wrap"><div><div class="kicker">${esc(y.name)}</div><h1>My progress</h1>
-      <p class="lead">Your progress in each ${esc(y.name)} book: every lesson you finish, every quiz score and all your teacher's feedback.</p></div><div class="art">${poster("home", 600, 300).replace('class="bg"', 'style="width:100%;height:100%"')}</div></div></section>
+    app.innerHTML = topbar([["My progress"]]) + `<main><section class="pgh"><div class="wrap pgh-in">
+      <div class="pgh-txt"><div class="pgh-kick">${esc(y.name)}<span></span>Your record</div><h1>My <em>progress</em></h1>
+      <p>Your progress in each ${esc(y.name)} book: every lesson you finish, every quiz score and all your teacher's feedback.</p></div>
+      <div class="pgh-art" aria-hidden="true">${y.books.map((bid, i) => `<figure style="--img:url('photo-book-${esc(bid)}.jpg')"><figcaption><i>${["I","II","III","IV"][C.years.flatMap(z => z.books).indexOf(bid)] || ""}</i>${esc(C.books[bid].short)}</figcaption></figure>`).join("")}</div>
+      </div></section>
       <section class="band"><div class="wrap">
       <nav class="pg-jump" aria-label="Books">${rows.map(r => `<a href="#pg-${esc(r.b.id)}" data-pgjump="${esc(r.b.id)}"><b>${esc(r.b.short)}</b><span>${r.done}/${r.ls.length} lessons</span><em class="pg-bar"><i style="width:${r.ls.length ? Math.round(r.done / r.ls.length * 100) : 0}%"></i></em></a>`).join("")}</nav>
       ${rows.map(r => `<section class="pg-book" id="pg-${esc(r.b.id)}">

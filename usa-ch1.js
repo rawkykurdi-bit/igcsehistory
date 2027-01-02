@@ -48,7 +48,7 @@ addLessons([
     { h: "The stock market", p: ["Millions of Americans bought **shares**, hoping their value would rise. Many bought **on the margin**, borrowing most of the money. Share prices rose and rose: the Dow Jones index more than tripled between 1924 and 1929. It seemed everyone could get rich. In reality much of the rise was **speculation**: buying shares just to sell them for a profit."] }
   ],
   do: [
-    { t: "order", title: "The chain of the boom", how: "Put this chain in the most logical order.", items: ["Ford introduces the moving assembly line", "Cars become much cheaper", "Millions of families buy cars", "Steel, rubber, glass and oil industries grow", "More jobs and wages to spend on more goods"] },
+    { t: "order", title: "The chain of the boom", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Ford introduces the moving assembly line", "Cars become much cheaper", "Millions of families buy cars", "Steel, rubber, glass and oil industries grow", "More jobs and wages to spend on more goods"] },
     { t: "match", title: "Key terms", how: "Match each term to its meaning.", pairs: [["Mass production", "Making many identical goods quickly and cheaply"], ["Hire purchase", "Paying in instalments"], ["Consumerism", "A way of life centred on buying"], ["Speculation", "Buying shares to sell quickly for profit"], ["Buying on the margin", "Buying shares mostly with borrowed money"]] }
   ],
   check: [

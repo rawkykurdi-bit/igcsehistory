@@ -77,7 +77,7 @@ addLessons([
       box: { h: "Significance checklist", p: "When judging significance, ask: How big was the **immediate** impact? Did it have **long-term** consequences? Did it change **people's thinking**?", tip: true } }
   ],
   do: [
-    { t: "order", title: "Sequence the battle", how: "Put the events in order.", items: ["Order 227 issued", "Sixth Army reaches Stalingrad", "Street fighting in the ruined city", "Operation Uranus encircles the Sixth Army", "German relief attempt fails", "Paulus surrenders"] },
+    { t: "order", title: "Sequence the battle", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Order 227 issued", "Sixth Army reaches Stalingrad", "Street fighting in the ruined city", "Operation Uranus encircles the Sixth Army", "German relief attempt fails", "Paulus surrenders"] },
     { t: "table", title: "Why was Stalingrad significant?", how: "Explain the significance under each heading.", cols: ["Significance"], rows: ["Military", "Morale (Soviet and German)", "For Stalin personally", "For the rest of the war"] }
   ],
   check: [

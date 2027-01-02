@@ -15,7 +15,7 @@ addLessons([
       v: { t: "web", title: "Why the League failed in Manchuria", center: "League failure", nodes: [["Slow", "Lytton took a year"], ["No sanctions", "Depression; trade"], ["No army", "nobody would fight"], ["USA absent", "kept trading"], ["Great power", "Japan simply left"]] } }
   ],
   do: [
-    { t: "order", title: "Sequence the crisis", how: "Put the events in order.", items: ["Mukden Incident", "Japan invades Manchuria", "Manchukuo set up", "Lytton Report published", "Assembly condemns Japan", "Japan leaves the League"] },
+    { t: "order", title: "Sequence the crisis", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Mukden Incident", "Japan invades Manchuria", "Manchukuo set up", "Lytton Report published", "Assembly condemns Japan", "Japan leaves the League"] },
     { t: "rank", title: "Main reason for failure?", how: "Rank the reasons.", items: ["Britain and France put trade first", "The League was too slow", "No League army", "The USA was not a member", "Japan was a great power"], justify: "Explain your top choice." }
   ],
   check: [
@@ -73,7 +73,7 @@ addLessons([
       p: ["Britain and France followed **appeasement**, dealing with Hitler directly, not through the League. The League was simply **bypassed**. When war came in 1939, it had no role."] }
   ],
   do: [
-    { t: "order", title: "The road to war", how: "Put these events in order.", items: ["Germany leaves the League", "Rhineland reoccupied", "Anschluss with Austria", "Munich Agreement", "Rest of Czechoslovakia occupied", "Germany invades Poland"] },
+    { t: "order", title: "The road to war", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Germany leaves the League", "Rhineland reoccupied", "Anschluss with Austria", "Munich Agreement", "Rest of Czechoslovakia occupied", "Germany invades Poland"] },
     { t: "rank", title: "Why did the League fail in the 1930s?", how: "Rank the reasons.", items: ["The Depression made countries selfish", "The USA was not a member", "Britain and France chose appeasement", "No League army", "Aggressive dictators simply left"], justify: "Explain your top choice." }
   ],
   check: [

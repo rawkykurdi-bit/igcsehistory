@@ -38,6 +38,38 @@
   }
 
   // ---------- ORDER (chronology, with a right answer) / RANK (opinion) ----------
+  // ---------- TIMELINE (tap the events in the order they happened) ----------
+  function timeline(el, a, sv, save) {
+    const n = a.items.length;
+    const st = sv && Array.isArray(sv.got) ? sv : (sv && sv.done && sv.score === n ? { got: a.items.map((_, i) => i), tries: 0, done: true, score: n, total: n } : { got: [], tries: 0 });
+    const pool = shuffle(a.items.map((_, i) => i), 11);
+    let msg = "", wrong = -1, hint = -1;
+    const draw = () => {
+      const done = st.got.length === n, next = st.got.length;
+      el.innerHTML = `<div class="tl">
+        <ol class="tl-line">${a.items.map((_, p) => p < next
+          ? `<li class="on"><b>${p + 1}</b><span>${inline(a.items[st.got[p]])}</span></li>`
+          : `<li class="${p === next && !done ? "cur" : ""}"><b>${p + 1}</b><span>${p === next ? (p === 0 ? "Tap the earliest event" : "What happened next?") : ""}</span></li>`).join("")}</ol>
+        ${done ? "" : `<div class="tl-pool" role="group" aria-label="Events to place">${pool.filter(i => !st.got.includes(i)).map(i => `<button type="button" class="tl-card${i === wrong ? " no" : ""}${i === hint ? " hint" : ""}" data-ev="${i}">${inline(a.items[i])}</button>`).join("")}</div>
+        <div class="tl-foot"><span class="tl-msg" aria-live="polite">${msg}</span><button type="button" class="tl-hint" data-hint>Show me a hint</button></div>`}
+      </div>${savedTag()}<div class="fbarea">${done ? `<div class="fb good"><b>Timeline complete!</b> ${a.explain ? inline(a.explain) : "You put every event in the right order."}</div>` : ""}</div>`;
+    };
+    el.addEventListener("click", e => {
+      const c = e.target.closest("[data-ev]");
+      if (c) {
+        const i = +c.dataset.ev, need = st.got.length;
+        hint = -1;
+        if (i === need) { st.got.push(i); wrong = -1; msg = st.got.length === n ? "" : "✓ Correct. Keep going."; }
+        else { st.tries++; wrong = i; msg = "Not yet: something else happened before that. Try another one."; }
+        st.done = st.got.length === n; st.score = st.done ? n : st.got.length; st.total = n;
+        save(st); draw(); if (st.done) flashSaved(el);
+        return;
+      }
+      if (e.target.closest("[data-hint]")) { hint = st.got.length; wrong = -1; msg = "The glowing card comes next."; draw(); }
+    });
+    draw();
+  }
+
   function orderish(el, a, sv, save, graded) {
     const st = sv && sv.seq ? sv : { seq: graded ? shuffle(a.items.map((_, i) => i), 11) : a.items.map((_, i) => i), why: "" };
     const draw = (checked) => {
@@ -129,7 +161,7 @@
     el.innerHTML = "";
     const box = document.createElement("div");
     el.appendChild(box);
-    ({ sort, match, table, write, source, improve, order: (e, x, s, f) => orderish(e, x, s, f, true), rank: (e, x, s, f) => orderish(e, x, s, f, false) }[a.t] || write)(box, a, sv, save);
+    ({ sort, match, table, write, source, improve, order: timeline, rank: (e, x, s, f) => orderish(e, x, s, f, false) }[a.t] || write)(box, a, sv, save);
   }
 
   // ---------- MCQ quiz ----------

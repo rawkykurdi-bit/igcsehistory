@@ -16,7 +16,7 @@ addLessons([
       p: ["The 'socialist' points attracted some workers but were later quietly dropped when Hitler sought support from big business."] }
   ],
   do: [
-    { t: "order", title: "The party's early years", how: "Put these events in order.", items: ["Drexler founds the German Workers' Party", "Hitler joins the party", "The 25-Point Programme is published", "Hitler becomes party leader", "The SA is set up"] },
+    { t: "order", title: "The party's early years", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Drexler founds the German Workers' Party", "Hitler joins the party", "The 25-Point Programme is published", "Hitler becomes party leader", "The SA is set up"] },
     { t: "sort", title: "Who did the programme appeal to?", how: "Sort each promise by the group it was most likely to attract.", buckets: ["Nationalists and ex-soldiers", "Workers", "Small shopkeepers and the middle class"],
       items: [["Scrap the Treaty of Versailles", 0], ["Share in the profits of big industry", 1], ["Protect small shopkeepers from big department stores", 2], ["Unite all German-speakers", 0], ["Nationalise large businesses", 1], ["Help for the old", 2]] }
   ],
@@ -105,7 +105,7 @@ addLessons([
       v: { t: "line", title: "Seats won in Reichstag elections, 1928–33", series: [{ name: "Nazis", data: [[1928, 12], [1930, 107], [1932.5, 230], [1932.8, 196], [1933, 288]] }, { name: "Communists (KPD)", data: [[1928, 54], [1930, 77], [1932.5, 89], [1932.8, 100], [1933, 81]] }], cat: true, xfmt: x => ({ 1928: "May 1928", 1930: "Sep 1930", 1932.5: "Jul 1932", 1932.8: "Nov 1932", 1933: "Mar 1933" })[x], unit: "Reichstag seats", notes: [[1932.5, 230, "Largest party"]] } }
   ],
   do: [
-    { t: "order", title: "The chain of crisis", how: "Put the chain in order.", items: ["The Wall Street Crash", "US banks call in their loans", "German businesses and banks collapse", "Unemployment reaches 6 million", "Voters turn to extremist parties"] },
+    { t: "order", title: "The chain of crisis", how: "Tap the events in the order they happened, starting with the earliest.", items: ["The Wall Street Crash", "US banks call in their loans", "German businesses and banks collapse", "Unemployment reaches 6 million", "Voters turn to extremist parties"] },
     { t: "table", title: "Who suffered, and how might they vote?", how: "For each group, say how the Depression affected them and which party might appeal to them.", cols: ["How the Depression affected them", "Which party might appeal, and why"], rows: ["An unemployed factory worker", "A farmer", "A middle-class shopkeeper", "A young person leaving school"] }
   ],
   check: [
@@ -165,7 +165,7 @@ addLessons([
       box: { h: "Exam guidance (pp. 58–59)", p: "This chapter's exam guidance focuses on Part (a) extract questions: look for the author's **impression** and back it with **quoted detail**.", tip: true } }
   ],
   do: [
-    { t: "order", title: "The road to 30 January", how: "Put the events of 1932–33 in order.", items: ["Hindenburg re-elected President", "Papen becomes Chancellor", "Nazis win 230 seats", "Nazis fall to 196 seats", "Schleicher becomes Chancellor", "Hitler appointed Chancellor"] },
+    { t: "order", title: "The road to 30 January", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Hindenburg re-elected President", "Papen becomes Chancellor", "Nazis win 230 seats", "Nazis fall to 196 seats", "Schleicher becomes Chancellor", "Hitler appointed Chancellor"] },
     { t: "rank", title: "Who was most responsible?", how: "Rank these from most to least responsible for Hitler becoming Chancellor.", items: ["Hitler and the Nazi campaign", "Von Papen", "President Hindenburg", "Von Schleicher", "German voters", "The Great Depression"], justify: "Explain your top choice." }
   ],
   check: [

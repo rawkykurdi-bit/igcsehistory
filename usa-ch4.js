@@ -46,7 +46,7 @@ addLessons([
       v: { t: "stats", items: [["100 days", "March–June 1933"], ["15", "major laws passed"], ["≈ 60 million", "listened to the first fireside chat"]] } }
   ],
   do: [
-    { t: "order", title: "Sequence the rescue", how: "Put the steps in order.", items: ["Banks across the country collapse", "Roosevelt declares a bank holiday", "Emergency Banking Act passed", "Fireside chat explains the plan", "Sound banks reopen", "Deposits begin to return"] },
+    { t: "order", title: "Sequence the rescue", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Banks across the country collapse", "Roosevelt declares a bank holiday", "Emergency Banking Act passed", "Fireside chat explains the plan", "Sound banks reopen", "Deposits begin to return"] },
     { t: "write", title: "Why did it work?", how: "Think about trust.", prompt: "Why was the bank rescue of March 1933 so successful?", starters: ["Closing the banks meant…", "The fireside chat…", "As a result people…"] }
   ],
   check: [

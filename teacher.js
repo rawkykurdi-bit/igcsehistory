@@ -132,6 +132,7 @@
     let b = "";
     if (s.place) { const xs = a.items.map((it, i) => ({ it, at: num(s.place[i]) })).filter(x => x.at !== null && x.at >= 0); b += xs.map(x => `<li>${mk(x.at === x.it[1])} ${inline(x.it[0])} <span class="muted">→ ${esc(a.buckets[x.at])}</span></li>`).join(""); b = b && `<ul class="w-list">${b}</ul>`; }
     if (s.pick) { const xs = a.pairs.map((p, i) => ({ p, i, at: num(s.pick[i]) })).filter(x => x.at !== null && a.pairs[x.at]); if (xs.length) b += `<ul class="w-list">${xs.map(x => `<li>${mk(x.at === x.i)} <b>${esc(x.p[0])}</b> <span class="muted">→ ${esc(a.pairs[x.at][1])}</span></li>`).join("")}</ul>`; }
+    if (a.t === "order" && Array.isArray(s.got)) b += `<p class="small">${s.done ? "✓ Timeline completed" : `${s.got.length} of ${a.items.length} events placed`}${s.tries ? ` · ${s.tries} wrong ${s.tries === 1 ? "try" : "tries"}` : ""}</p>`;
     if (s.seq) b += `<ol class="w-list">${s.seq.filter(i => a.items[i] !== undefined).map((i, pos) => `<li>${a.t === "order" && s.done ? mk(i === pos) + " " : ""}${inline(a.items[i])}</li>`).join("")}</ol>`;
     if (s.why) b += `<p class="small"><b>Reason</b></p>${said(s.why)}`;
     if (s.cells) b += Object.entries(s.cells).filter(([, v]) => v && v.trim()).map(([k, v]) => { const [r, c] = k.split("_"); return `<p class="small"><b>${inline(a.rows[r] || "")} · ${esc(a.cols[c] || "")}</b></p>${said(v)}`; }).join("");

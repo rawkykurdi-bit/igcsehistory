@@ -14,7 +14,7 @@ addLessons([
     { h: "Learning from the League", v: { t: "compare", cols: [{ h: "League weakness", items: ["USA never joined", "Decisions had to be unanimous", "No armed forces", "Dominated by weakened Britain and France"] }, { h: "UN solution", items: ["USA and USSR founder members; HQ in New York", "Majority voting (except the Security Council veto)", "Members agree to provide forces for peacekeeping", "All five Great Powers as permanent Security Council members"] }] } }
   ],
   do: [
-    { t: "order", title: "From war to the UN", how: "Put the steps in order.", items: ["Atlantic Charter", "Declaration by United Nations", "Dumbarton Oaks Conference", "Yalta Conference", "San Francisco Conference", "UN comes into existence"] },
+    { t: "order", title: "From war to the UN", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Atlantic Charter", "Declaration by United Nations", "Dumbarton Oaks Conference", "Yalta Conference", "San Francisco Conference", "UN comes into existence"] },
     { t: "write", title: "A better League?", how: "Compare.", prompt: "How was the UN designed to avoid the weaknesses of the League? Give two examples.", starters: ["The League had suffered because…", "The UN tried to solve this by…", "Another difference was…"] }
   ],
   check: [
@@ -98,7 +98,7 @@ addLessons([
     { h: "Significance for the UN", v: { t: "compare", cols: [{ h: "Achievements", items: ["Armistice agreements ended the 1948–49 war", "First observer mission (UNTSO)", "UNRWA helped refugees"] }, { h: "Limits", items: ["The partition plan was not accepted by both sides", "Could not prevent war", "Refugee problem unsolved", "Conflict continued for decades"] }] } }
   ],
   do: [
-    { t: "order", title: "Sequence the events", how: "Put these in order.", items: ["Britain refers Palestine to the UN", "Resolution 181: partition plan", "Israel declared", "Arab–Israeli War", "Armistice agreements negotiated by Ralph Bunche"] },
+    { t: "order", title: "Sequence the events", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Britain refers Palestine to the UN", "Resolution 181: partition plan", "Israel declared", "Arab–Israeli War", "Armistice agreements negotiated by Ralph Bunche"] },
     { t: "write", title: "Two perspectives", how: "Explain fairly, without taking sides.", prompt: "Explain why Jewish and Arab leaders reacted differently to the UN partition plan of 1947.", starters: ["Jewish leaders accepted it because…", "Arab leaders rejected it because…", "This shows the difficulty for the UN of…"] }
   ],
   check: [
@@ -128,7 +128,7 @@ addLessons([
     { h: "Significance for the UN", v: { t: "compare", cols: [{ h: "Success?", items: ["First time the UN used force against aggression", "South Korea survived", "'Uniting for Peace' resolution (1950) strengthened the General Assembly"] }, { h: "Limits", items: ["Only possible because the USSR was absent", "Dominated by the USA: critics called it an American war", "Ended in stalemate; Korea still divided"] }] } }
   ],
   do: [
-    { t: "order", title: "Course of the war", how: "Put the events in order.", items: ["North Korea invades", "UN forces pushed back to Pusan", "Inchon landings", "China enters the war", "Stalemate near the 38th parallel", "Armistice signed"] },
+    { t: "order", title: "Course of the war", how: "Tap the events in the order they happened, starting with the earliest.", items: ["North Korea invades", "UN forces pushed back to Pusan", "Inchon landings", "China enters the war", "Stalemate near the 38th parallel", "Armistice signed"] },
     { t: "write", title: "UN or American war?", how: "Use evidence.", prompt: "Was the Korean War a UN war or an American war? Give evidence for both sides.", starters: ["It was a UN war because…", "However, it was largely American because…", "Overall…"] }
   ],
   check: [

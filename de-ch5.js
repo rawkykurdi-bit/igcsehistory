@@ -17,7 +17,7 @@ addLessons([
       v: { t: "stats", items: [["≈ 6 million", "Jews murdered"], ["≈ 1.5 million", "of them children"], ["≈ 1 million", "Jews murdered at Auschwitz-Birkenau"]] } }
   ],
   do: [
-    { t: "order", title: "Stages of the Holocaust", how: "Put the stages in order.", items: ["Persecution in Germany (1933–39)", "Ghettos in occupied Poland", "Mass shootings by the Einsatzgruppen", "Wannsee Conference", "Deportation to death camps", "Liberation of the camps"] },
+    { t: "order", title: "Stages of the Holocaust", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Persecution in Germany (1933–39)", "Ghettos in occupied Poland", "Mass shootings by the Einsatzgruppen", "Wannsee Conference", "Deportation to death camps", "Liberation of the camps"] },
     { t: "write", title: "Why remember?", how: "Reflect carefully and respectfully.", prompt: "Why is it important to study and remember the Holocaust today? Use what you have learned in this lesson and in lesson 4.7.", starters: ["It is important because…", "The Holocaust shows how…", "Remembering the victims means…"] }
   ],
   check: [

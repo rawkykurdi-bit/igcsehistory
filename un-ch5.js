@@ -16,7 +16,7 @@ addLessons([
     { h: "Judging the Gulf War", v: { t: "compare", cols: [{ h: "Success for the UN?", items: ["P5 agreed for the first time", "Aggression reversed; Kuwait freed", "Collective security worked as intended", "Humanitarian protection for the Kurds"] }, { h: "Limits", items: ["Fought by a US-led coalition, not UN forces", "Saddam Hussein stayed in power", "Uprisings crushed", "Sanctions hurt civilians"] }] } }
   ],
   do: [
-    { t: "order", title: "Sequence", how: "Put these resolutions and events in order.", items: ["Iraq invades Kuwait", "Resolution 661: sanctions", "Resolution 678: all necessary means", "Operation Desert Storm", "Kuwait liberated", "Resolution 688: protect civilians"] },
+    { t: "order", title: "Sequence", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Iraq invades Kuwait", "Resolution 661: sanctions", "Resolution 678: all necessary means", "Operation Desert Storm", "Kuwait liberated", "Resolution 688: protect civilians"] },
     { t: "write", title: "League v UN", how: "Compare with Abyssinia.", prompt: "Compare the UN's response to Iraq in 1990–91 with the League's response to Italy in 1935–36. What had changed?", starters: ["In 1935 the League…", "In 1990 the UN…", "The key difference was…"] }
   ],
   check: [
@@ -76,7 +76,7 @@ addLessons([
     { h: "Judging the UN in the Balkans", v: { t: "compare", cols: [{ h: "Achievements", items: ["Delivered humanitarian aid; kept Sarajevo supplied", "War crimes tribunal (ICTY): Milošević put on trial", "Rebuilt Kosovo under UNMIK"] }, { h: "Failures", items: ["Safe areas not protected: Srebrenica", "Weak mandate and too few troops", "NATO, not the UN, ended both wars", "Kosovo action bypassed the Security Council"] }] } }
   ],
   do: [
-    { t: "order", title: "Sequence", how: "Put these in order.", items: ["Slovenia and Croatia declare independence", "UNPROFOR set up", "Safe areas declared", "Srebrenica massacre", "Dayton Agreement", "NATO bombs Serbia over Kosovo", "UNMIK administers Kosovo"] },
+    { t: "order", title: "Sequence", how: "Tap the events in the order they happened, starting with the earliest.", items: ["Slovenia and Croatia declare independence", "UNPROFOR set up", "Safe areas declared", "Srebrenica massacre", "Dayton Agreement", "NATO bombs Serbia over Kosovo", "UNMIK administers Kosovo"] },
     { t: "rank", title: "Why did the UN fail at Srebrenica?", how: "Rank the reasons.", items: ["UNPROFOR's mandate did not allow it to fight", "Too few, lightly armed troops", "Delays in calling NATO air support", "Great Power divisions", "The arms embargo"], justify: "Explain your top choice." }
   ],
   check: [
