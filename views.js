@@ -240,7 +240,7 @@
     app.innerHTML = topbar([[y.name, "#" + y.id], [b.short]]) + `<main>
       <section class="hero"><div class="wrap"><div><div class="kicker">${esc(b.spec)}</div><h1>${esc(b.title)}</h1><p class="lead">${esc(b.blurb)}</p>
         ${b.ready ? `<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px">${next ? `<a class="btn light" href="#${next.id}">${p ? "Continue" : "Start"}: ${esc(next.title)}</a>` : `<span class="chip done">All lessons complete</span>`}
-        <span>${p}% complete</span>${Object.keys(window.CHAPTERS).some(k => k.startsWith(bid + "-")) ? `<a class="btn sm ghost light-ghost" href="#rev-${bid}">Revision: timeline, people & key terms</a>` : ""}</div>` : ""}</div>
+        <span>${p}% complete</span>${Object.keys(window.CHAPTERS).some(k => k.startsWith(bid + "-")) ? `<a class="btn sm ghost light-ghost" href="#rev-${bid}">Revision: timeline, people & key terms</a>` : ""}${(CFG.ereader || []).includes(bid) ? `<button type="button" class="btn sm ghost light-ghost er-btn" data-ereader="${esc(bid)}">Download for e-reader</button>` : ""}</div>` : ""}</div>
         <div class="art">${poster(bid, 600, 300).replace('class="bg"', 'style="width:100%;height:100%"')}</div></div></section>
       <section class="band"><div class="wrap">
       ${!b.ready ? `<div class="callout"><h4>Lessons for this book are being added</h4><p>The chapters below show what you will study. Lessons will appear here in book order.</p></div>` : ""}

@@ -59,6 +59,28 @@
             "value": "no-cache"
           }
         ]
+      },
+      {
+        "source": "reading/**",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "**/*.epub",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/epub+zip"
+          }
+        ]
       }
     ]
   }

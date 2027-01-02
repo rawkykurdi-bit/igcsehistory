@@ -1299,3 +1299,16 @@ kbd{font-family:var(--body)}
 .lx3-by small{font:700 10px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;color:#d6b26e}
 .lx3-credit{font:400 9.5px/1.3 var(--body)!important;letter-spacing:.03em;color:rgba(244,236,221,.42)!important}
 .lx3-credit i{font-family:inherit!important;font-size:inherit!important}
+/* e-reader downloads */
+.modal .er{max-width:580px}
+.er-lead{font-size:15px;line-height:1.55;margin:6px 0 16px}
+.er-files{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.er-file{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid var(--line);border-radius:6px;text-decoration:none;color:inherit;background:var(--card);transition:border-color .2s,transform .2s}
+.er-file:hover,.er-file:focus{border-color:#c9974a;transform:translateY(-2px)}
+.er-file b{font:500 20px/1 var(--serif);color:#a0793a}
+.er-file b::after{content:" ↓";font-size:16px}
+.er-file span{font-size:13.5px;line-height:1.45;color:var(--muted)}
+.er-how{border-top:1px solid var(--line);padding:10px 0}
+.er-how summary{cursor:pointer;font-weight:600;font-size:15px;min-height:28px}
+.er-how ol{margin:8px 0 2px;padding-left:20px;font-size:14px;line-height:1.55}
+@media(max-width:520px){.er-files{grid-template-columns:1fr}}

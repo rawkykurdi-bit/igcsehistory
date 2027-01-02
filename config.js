@@ -2,7 +2,8 @@
    APP SETTINGS — the only file you need to edit to go live.
    ============================================================ */
 window.APP_CONFIG = {
-  schoolName: "",
+  ereader: ["ussr", "germany", "usa", "un"],
+    schoolName: "",
   appName: "IGCSE History",
   pathway: "Global Studies Pathway",
   tagline: "",
