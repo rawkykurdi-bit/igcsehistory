@@ -20,6 +20,8 @@
         if (h.startsWith("student-")) return window.Teacher.student(app, h.slice(8));
         if (h === "progress") return window.Views.progress(app);
         if (h === "cards" && window.Cards) return window.Cards.view(app);
+        m = h.match(/^weekly-(y1[01])$/); if (m && window.Reports) return window.Reports.weekly(app, m[1]);
+        if (h.startsWith("card-") && window.Reports) return window.Reports.card(app, h.slice(5));
         window.Views.home(app);
       } catch (e) { console.error(e); app.innerHTML = `<div class="wrap" style="padding:40px"><h2>Something went wrong</h2><p>${window.V.esc(e.message)}</p><a class="btn" href="#home">Home</a></div>`; }
       finally { window.scrollTo(0, 0); }

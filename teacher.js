@@ -16,6 +16,7 @@
           <label>Class<select id="f-year">${C.years.map(y => `<option value="${y.id}" ${y.id === state.year ? "selected" : ""}>${esc(y.name)}</option>`).join("")}</select></label>
           <label>Book<select id="f-book"></select></label>
           <button class="btn sm ghost" data-act="reload">Refresh</button>
+          <a class="btn sm" href="#weekly-${esc(state.year)}" data-weekly>Weekly report</a>
           <button class="btn sm ghost" data-act="backup" title="Download a copy of every student's records">Back up all records</button>
         </div>
         <p class="small muted dash-note" id="dash-note" role="status"></p>
@@ -25,7 +26,7 @@
       </div></section></main>` + window.Views.foot();
     const fillBooks = () => { const y = C.years.find(x => x.id === state.year); if (!y.books.includes(state.book)) state.book = y.books[0]; $("#f-book").innerHTML = y.books.map(b => `<option value="${b}" ${b === state.book ? "selected" : ""}>${esc(C.books[b].short)}</option>`).join(""); };
     fillBooks();
-    $("#f-year").onchange = e => { state.year = e.target.value; fillBooks(); load(); };
+    $("#f-year").onchange = e => { state.year = e.target.value; fillBooks(); load(); const w = $("[data-weekly]"); if (w) w.href = "#weekly-" + state.year; };
     $("#f-book").onchange = e => { state.book = e.target.value; draw(); };
     app.onclick = e => {
       if (e.target.closest("[data-act=reload]")) load();
@@ -241,7 +242,7 @@
     $("#rec").innerHTML = `<section class="hero tx" style="padding-bottom:26px"><div class="wrap" style="grid-template-columns:1fr"><div><div class="kicker">${esc(y.name)} · Student record</div><h1>${esc(r.s.name)}</h1>
       <p class="lead">${esc(r.s.email || "")}<br>Joined ${r.s.created ? new Date(r.s.created).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "–"} · Last active ${ago(lastActive(it))}</p></div></div></section>
       <section class="band"><div class="wrap">
-      <div class="filters"><a class="btn sm ghost" href="#teacher">← All students</a><button class="btn sm ghost" data-act="reload">Refresh</button></div>
+      <div class="filters"><a class="btn sm ghost" href="#teacher">← All students</a><button class="btn sm ghost" data-act="reload">Refresh</button><a class="btn sm" href="#card-${esc(r.s.uid)}">Report card for parents</a></div>
       <div class="stats"><div class="stat"><div class="v">${done}/${all.length}</div><div class="k">lessons completed</div></div>
         <div class="stat"><div class="v">${ch.length ? Math.round(ch.reduce((a, x) => a + x, 0) / ch.length * 100) + "%" : "–"}</div><div class="k">average checkpoint score</div></div>
         <div class="stat"><div class="v">${Object.entries(it).filter(([k, x]) => (x.feedback || x.mark) && V.inYear(k, r.s.year, x)).length}</div><div class="k">pieces of feedback from you</div></div></div>
