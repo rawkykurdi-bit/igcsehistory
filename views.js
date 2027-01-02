@@ -164,7 +164,7 @@
           </div>
         </div>
       </div>
-<div class="hx-paint" aria-hidden="true"><svg viewBox="0 0 1600 520" preserveAspectRatio="xMidYMax slice">
+<span class="hx-credit-rr">Photo: Library of Congress Reading Room, Carol M. Highsmith</span><div class="hx-paint" aria-hidden="true"><svg viewBox="0 0 1600 520" preserveAspectRatio="xMidYMax slice">
         <defs>
           <filter id="brush" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".012 .06" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="26"/></filter>
           <filter id="brush2" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".02 .12" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>
