@@ -377,7 +377,7 @@
     app.innerHTML = topbar([[y.name, "#" + y.id], [b.short, "#book-" + b.id], ["Lesson " + L.ch + "." + L.n]]) + `<main>
       <section class="lesson-hero"><div class="wrap"><div class="kicker">Chapter ${L.ch} · Lesson ${L.ch}.${L.n}${L.pages ? " · Book pages " + esc(L.pages) : ""}</div>
         <h1>${esc(L.title)}</h1>
-        <div class="eqbox"><div class="lab">Essential question</div><q>${esc(L.eq)}</q></div>
+        <div class="eqbox"><div class="lab">Essential question</div><q>${esc(L.eq)}</q></div>${(window.SUMM||{})[L.id] ? `<div class="sm-row" data-summ="${esc(L.id)}"><span>Lesson summary</span><button type="button" data-sl="ku" lang="ckb">کوردی</button><button type="button" data-sl="ar" lang="ar">العربية</button></div>` : ""}
         ${window.WHYNOW && window.WHYNOW[id] && window.Help ? `<button class="wn-btn" data-whynow="${id}">${window.Help.ICON.globe}<span>Why it matters today</span></button>` : ""}
         <nav class="steps" aria-label="Lesson steps">${STAGES.map(([k, t], i) => `<a href="javascript:void 0" data-stage="${k}"><b>${i + 1}</b>${t}</a>`).join("")}</nav></div></section>
       <div class="wrap lesson-body"><div class="lb-main"><div id="stagebox"></div>${lessonNav(L, list, idx)}</div>

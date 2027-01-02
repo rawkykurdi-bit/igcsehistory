@@ -32,3 +32,19 @@
   new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener("DOMContentLoaded", scan);
 })();
+
+/* Short lesson summary in Sorani Kurdish or Arabic, opened from the lesson header. */
+(function () {
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".sm-row [data-sl]"); if (!b) return;
+    const row = b.closest(".sm-row"), id = row.dataset.summ, s = (window.SUMM || {})[id]; if (!s) return;
+    const lang = b.dataset.sl, was = b.classList.contains("on");
+    row.querySelectorAll("[data-sl]").forEach(x => x.classList.remove("on"));
+    let box = row.nextElementSibling && row.nextElementSibling.classList.contains("sm-box") ? row.nextElementSibling : null;
+    if (was) { if (box) box.remove(); return; }
+    b.classList.add("on");
+    const html = `<div class="sm-box" dir="rtl" lang="${lang === "ku" ? "ckb" : "ar"}"><small>${lang === "ku" ? "پوختەی وانەکە" : "ملخص الدرس"}</small><p>${esc(s[lang === "ku" ? 0 : 1])}</p></div>`;
+    if (box) box.outerHTML = html; else row.insertAdjacentHTML("afterend", html);
+  });
+})();
