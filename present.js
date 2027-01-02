@@ -42,7 +42,8 @@
 
     const pts = A.points || L.learn.filter(s => !/not in the exam/i.test(s.h)).slice(0, 6).map(s => ({ h: s.h, visual: (s.v2 || s.v) ? s.h : null, b: autoBullets(L, s) }));
     pts.forEach((p, i) => {
-      const vis = p.visual ? visualOf(L, p.visual) : null;
+      let vis = p.visual ? visualOf(L, p.visual) : null;
+      if (vis && vis.t === "timeline" && p.b && p.b.length) vis = null;
       const visHtml = !vis ? "" : vis.t === "timeline"
         ? `<ol class="pz-tl">${vis.items.map(([d, t]) => `<li class="pz-f"><b>${esc(d)}</b><span>${inl(t)}</span></li>`).join("")}</ol>`
         : `<div class="pz-vis">${window.V.render(vis)}</div>`;
@@ -89,8 +90,11 @@
           ${ex.plan ? `<div class="pz-plan"><span>Plan</span><ul>${ex.plan.map(p => `<li class="pz-f">${inl(p)}</li>`).join("")}</ul></div>` : ""}` });
       if (ex.model && ex.model.length) {
         const mn = A.model || [];
-        add({ t: "Model answer", cls: "pz-model", notes: N.model || "Reveal one paragraph at a time and ask what makes it strong.",
-          html: `${kick("Model answer · top level")}<div class="pz-paras">${ex.model.map((p, i) => `<div class="pz-f pz-para"><p>${inl(p)}</p>${mn[i] ? `<ul class="pz-marg">${mn[i].map(m => `<li>${inl(m)}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div>` });
+        const pages = []; let cur = [], len = 0;
+        ex.model.forEach((p, i) => { const l = p.length + (mn[i] ? 160 : 0); if (cur.length && (len + l > 1000 || cur.length >= 3)) { pages.push(cur); cur = []; len = 0; } cur.push(i); len += l; });
+        if (cur.length) pages.push(cur);
+        pages.forEach((pg, k) => add({ t: "Model answer" + (pages.length > 1 ? " " + (k + 1) : ""), cls: "pz-model", notes: N.model || "Reveal one paragraph at a time and ask what makes it strong.",
+          html: `${kick("Model answer · top level" + (pages.length > 1 ? " · part " + (k + 1) + " of " + pages.length : ""))}<div class="pz-paras">${pg.map(i => `<div class="pz-f pz-para"><p>${inl(ex.model[i])}</p>${mn[i] ? `<ul class="pz-marg">${mn[i].map(m => `<li>${inl(m)}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div>` }));
       }
     }
 
@@ -150,12 +154,21 @@
     const st = S.root.querySelector(".pz-stage");
     st.style.transform = `translate(-50%,-50%) scale(${k})`;
   }
+  function fitSlide(sec) {
+    if (!sec || sec.classList.contains("pz-title")) return;
+    const kids = [...sec.children].filter(e => !e.matches(".pz-foot,.pz-kick,.pz-bg"));
+    const foot = sec.querySelector(".pz-foot");
+    const over = () => { const f = foot.getBoundingClientRect().top - 6; let m = 0; kids.forEach(k => k.querySelectorAll("*").forEach(e => { if (e.closest(".pz-vis svg")) return; const b = e.getBoundingClientRect().bottom; if (b > m) m = b; })); kids.forEach(k => { const b = k.getBoundingClientRect().bottom; if (b > m) m = b; }); return m > f; };
+    let z = 1;
+    while (over() && z > 0.56) { z -= 0.04; kids.forEach(e => e.style.zoom = z); }
+  }
   function frags() { return [...S.root.querySelectorAll(".pz-stage .pz-f")]; }
   function show(i, anim = true, allIn = false) {
     const sl = S.slides[i]; S.i = i;
     const st = S.root.querySelector(".pz-stage");
     st.innerHTML = `<section class="pz-s ${sl.cls}${anim ? " enter" : ""}">${sl.html}<footer class="pz-foot"><span>${esc(S.L.title)}</span><span>${i + 1} / ${S.slides.length}</span></footer></section>`;
     try { window.V.hydrate(st); } catch (e) {}
+    fitSlide(st.querySelector('.pz-s'));
     S.frag = 0;
     if (allIn) frags().forEach(reveal);
     S.root.querySelector(".pz-no").textContent = `${i + 1} / ${S.slides.length}`;
@@ -305,5 +318,5 @@
     }
   }
   setInterval(() => sync(), 20000);
-  window.Present = { open, close, build };
+  window.Present = { open, close, build, go: i => S && show(i, false, true) };
 })();
