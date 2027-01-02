@@ -202,7 +202,7 @@
     const all = y.books.flatMap(b => V.bookLessons(b)), done = all.filter(l => it[l.id]?.complete).length;
     const ch = all.map(l => it[l.id]?.check).filter(x => x && x.done).map(x => x.score / x.total);
     const open = id => `data-uid="${esc(r.s.uid)}" data-cell="${esc(id)}"`;
-    const recent = Object.entries(it).filter(([k, x]) => x.updated && info(k)).sort((a, b) => b[1].updated - a[1].updated).slice(0, 10);
+    const recent = Object.entries(it).filter(([k, x]) => x.updated && info(k) && V.inYear(k, r.s.year, x)).sort((a, b) => b[1].updated - a[1].updated).slice(0, 10);
     const qs = Object.entries(it).filter(([k, v]) => k.startsWith("ask-") && v.q).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
     const line = (id, label, kind) => { const x = it[id] || {}, any = Object.keys(x).length, q = kind === "test" ? x.quiz : x.check, fin = kind === "essay" ? x.done : kind === "test" ? x.submitted || (x.quiz && x.quiz.done) : x.complete;
       const bits = [q && q.done ? `${kind === "test" ? "Quiz" : "Checkpoint"} ${q.score}/${q.total}` : "", kind === "essay" && x.text ? words(x.text) + " words" : "", x.exam && x.exam.text || x.exam2 && x.exam2.text || x.exams ? "exam answer" : "", x.conf ? CONF[x.conf - 1] : "", x.mark ? "Your mark: " + x.mark : x.fbAt ? "feedback given" : ""].filter(Boolean).join(" · ");
@@ -213,7 +213,7 @@
       <div class="filters"><a class="btn sm ghost" href="#teacher">← All students</a><button class="btn sm ghost" data-act="reload">Refresh</button></div>
       <div class="stats"><div class="stat"><div class="v">${done}/${all.length}</div><div class="k">lessons completed</div></div>
         <div class="stat"><div class="v">${ch.length ? Math.round(ch.reduce((a, x) => a + x, 0) / ch.length * 100) + "%" : "–"}</div><div class="k">average checkpoint score</div></div>
-        <div class="stat"><div class="v">${Object.values(it).filter(x => x.feedback || x.mark).length}</div><div class="k">pieces of feedback from you</div></div></div>
+        <div class="stat"><div class="v">${Object.entries(it).filter(([k, x]) => (x.feedback || x.mark) && V.inYear(k, r.s.year, x)).length}</div><div class="k">pieces of feedback from you</div></div></div>
       ${state.assign.length ? `<h2>Assignments</h2><div class="rec-list">${state.assign.map(a => { const s = statusFor(r, a), t = V.assignTitle(a); return `<button class="rec-row" ${open(a.item)}><span class="rec-t"><b>${esc(t.title)}</b><small>${esc(t.book)} · Due ${esc(V.fmtDue(a.due))}${s.at ? " · Handed in " + when(s.at) : ""}</small></span><span class="tag s-${s.k}">${esc(s.t)}</span></button>`; }).join("")}</div>` : ""}
       <h2>Latest work</h2>${recent.length ? `<div class="rec-list">${recent.map(([k, x]) => `<button class="rec-row" ${open(k)}><span class="rec-t"><b>${esc(info(k).title)}</b><small>${when(x.updated)}</small></span><span class="rec-go" aria-hidden="true">→</span></button>`).join("")}</div>` : `<p class="muted">No work yet.</p>`}
       ${y.books.map(b => { const ls = V.bookLessons(b), n = ls.filter(l => it[l.id]?.complete).length; return `<h2>${esc(C.books[b].short)} <small class="muted">${n}/${ls.length} lessons</small></h2>${C.books[b].chapters.map(c => { const cl = ls.filter(l => l.ch === c.n), ct = V.bookTests(b).filter(t => t.ch === c.n), es = essays(b).filter(e => e.id.endsWith("-" + c.n)), ids = cl.concat(ct, es).map(x => x.id), some = ids.some(i => it[i]);
@@ -230,8 +230,8 @@
     const d = state.data || [], box = $("#today"); if (!box) return;
     if (!d.length) { box.innerHTML = ""; return; }
     const start = new Date(); start.setHours(0, 0, 0, 0);
-    const rows = d.map(r => { const la = lastActive(r.items); const today = Object.values(r.items).filter(x => (x.updated || 0) >= start.getTime());
-      const doneToday = Object.entries(r.items).filter(([, x]) => (x.completedAt || 0) >= start.getTime()).length; return { r, la, today: today.length, doneToday }; });
+    const rows = d.map(r => { const la = lastActive(r.items); const today = Object.entries(r.items).filter(([k, x]) => (x.updated || 0) >= start.getTime() && window.Views.inYear(k, r.s.year, x));
+      const doneToday = Object.entries(r.items).filter(([k, x]) => (x.completedAt || 0) >= start.getTime() && window.Views.inYear(k, r.s.year, x)).length; return { r, la, today: today.length, doneToday }; });
     const active = rows.filter(x => x.la >= start.getTime()).sort((a, b) => b.la - a.la);
     const idle = rows.filter(x => x.la < Date.now() - 7 * 864e5).sort((a, b) => a.la - b.la);
     box.innerHTML = `<div class="today"><div class="box"><h4>Active today <span class="pill">${active.length}/${d.length}</span></h4>${active.length ? active.map(x => `<p><b>${esc(x.r.s.name)}</b> <span class="small muted">· ${ago(x.la)} · ${x.today} item${x.today === 1 ? "" : "s"} worked on${x.doneToday ? ` · ${x.doneToday} completed` : ""}</span></p>`).join("") : `<p class="muted small">No one yet today.</p>`}</div>

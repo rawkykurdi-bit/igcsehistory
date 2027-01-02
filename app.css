@@ -1224,3 +1224,14 @@ kbd{font-family:var(--body)}
   .hx-shuffle{min-width:44px;min-height:44px}
   main li>a:only-child,main td>a:only-child{display:inline-block;padding-block:9px}
 }
+/* progress: one section per book */
+.pg-jump{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:6px 0 30px}
+.pg-jump a{position:relative;display:flex;flex-direction:column;gap:4px;padding:16px 18px 20px;background:var(--card);border:1px solid var(--line);border-radius:3px;text-decoration:none;color:inherit;overflow:hidden}
+.pg-jump b{font:500 20px/1.2 var(--serif)}
+.pg-jump span{font-size:13px;color:var(--muted)}
+.pg-bar{display:block;height:4px;margin-top:10px;background:var(--line);border-radius:2px;overflow:hidden}
+.pg-bar i{display:block;height:100%;background:linear-gradient(90deg,#c9974a,#e2bf7c)}
+.pg-book{padding:26px 0 30px;border-top:1px solid var(--line);scroll-margin-top:80px}
+.pg-book:first-of-type{border-top:0;padding-top:4px}
+.pg-book .stat .v small{font-size:.55em;opacity:.55}
+.pg-book h3{margin-top:26px}

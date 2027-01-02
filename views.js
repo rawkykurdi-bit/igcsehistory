@@ -120,7 +120,7 @@
         else if (e.target.id === "fgu") await window.Store.guestIn($("#gu-code").value);
         else await window.Store.signUp({ name: $("#su-name").value, email: $("#su-email").value, password: $("#su-pw").value, year: $("#su-year").value, code: $("#su-code") ? $("#su-code").value : "", teacherCode: $("#su-tcode") ? $("#su-tcode").value : "" });
         app.onclick = app.onsubmit = null;
-        location.hash = window.Store.isTeacher() ? "#home" : "#" + window.Store.user().year; window.App.route();
+        location.hash = "#home"; window.App.route();
       } catch (er) { err.textContent = er.message; btn.disabled = false; }
     };
   }
@@ -134,7 +134,7 @@
     const myLessons = myYear.books.flatMap(bookLessons);
     const done = myLessons.filter(l => status(l.id) === "done").length;
     const next = myLessons.find(l => status(l.id) !== "done");
-    const checks = Object.values(window.Store.cache).filter(v => v.check && v.check.done).map(v => v.check.score / v.check.total);
+    const checks = Object.entries(window.Store.cache).filter(([k, v]) => inYear(k, myYear.id, v)).map(([, v]) => v).filter(v => v.check && v.check.done).map(v => v.check.score / v.check.total);
     const avg = checks.length ? Math.round(checks.reduce((x, c) => x + c, 0) / checks.length * 100) + "%" : "–";
     const hour = new Date().getHours(), hi = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
     app.innerHTML = topbar() + `<main>
@@ -149,7 +149,7 @@
             ${isT ? `<a class="hbtn" href="#teacher">Open teacher dashboard <span>→</span></a><a class="hbtn ghost" href="#y10">Browse lessons</a>`
               : `${next ? `<a class="hbtn" href="#${next.id}">${done ? "Continue" : "Start"}: Lesson ${next.ch}.${next.n} <span>→</span></a>` : ""}<a class="hbtn ghost" href="#progress">My progress</a>`}
           </div>
-          ${isT ? "" : `<div class="mini-stats"><div><b>${done}<small style="font-size:18px;opacity:.6">/${myLessons.length}</small></b><span>lessons completed</span></div><div><b>${avg}</b><span>average checkpoint</span></div><div><b>${esc(myYear.name)}</b><span>your class</span></div></div>`}
+          ${isT ? "" : `<div class="mini-stats">${myYear.books.map(bid => { const ls = bookLessons(bid), d = ls.filter(l => status(l.id) === "done").length; return `<div><b>${d}<small style="font-size:18px;opacity:.6">/${ls.length}</small></b><span>${esc(C.books[bid].short)}</span></div>`; }).join("")}<div><b>${esc(myYear.name)}</b><span>your class</span></div></div>`}
         </div>
         <div class="hx-flip" role="button" tabindex="0" aria-pressed="false" aria-label="Flip card to meet your teacher">
           <div class="hx-flip-in">
@@ -467,26 +467,53 @@
   }
 
   // ---------------- MY PROGRESS ----------------
+  // Does a saved item (lesson, test, essay, revision, question) belong to this year's books?
+  function inYear(key, yid, v) {
+    const y = C.years.find(x => x.id === yid); if (!y) return true;
+    let bid = null;
+    if (window.LESSONS[key]) bid = window.LESSONS[key].book;
+    else if (window.TESTS[key]) bid = window.TESTS[key].book;
+    else if (/^(ko|rev)-/.test(key)) bid = key.split("-")[1];
+    else if (key.startsWith("ask-")) { const L = v && v.lesson && window.LESSONS[v.lesson]; if (!L) return true; bid = L.book; }
+    else return false;
+    return y.books.includes(bid);
+  }
   function progress(app) {
     document.body.dataset.book = "";
     const u = window.Store.user(), y = C.years.find(x => x.id === u.year);
-    const rows = y.books.map(bid => { const b = C.books[bid], ls = bookLessons(bid); return { b, ls, done: ls.filter(l => status(l.id) === "done").length }; });
-    const checks = Object.entries(window.Store.cache).filter(([k, v]) => v.check && v.check.done).map(([, v]) => v.check.score / v.check.total);
-    const avg = checks.length ? Math.round(checks.reduce((a, c) => a + c, 0) / checks.length * 100) : 0;
-    const fb = Object.entries(window.Store.cache).filter(([, v]) => v.feedback);
+    const cache = window.Store.cache;
+    const bookOf = (k, v) => { if (window.LESSONS[k]) return window.LESSONS[k].book; if (window.TESTS[k]) return window.TESTS[k].book; if (/^(ko|rev)-/.test(k)) return k.split("-")[1]; if (k.startsWith("ask-") && v && v.lesson && window.LESSONS[v.lesson]) return window.LESSONS[v.lesson].book; return null; };
+    const fbTitle = (k, v) => { const L = window.LESSONS[k] || window.TESTS[k]; return L ? L.title : (v.kind === "ask" ? "Your question: " + (v.q || "") : k.startsWith("ko-") ? "Chapter " + k.split("-")[2] + " enquiry essay" : k.startsWith("rev-") ? "Revision" : k); };
+    const fbBox = ([k, v]) => `<div class="feedback-box"><b>${esc(fbTitle(k, v))}${v.mark ? " · " + esc(v.mark) : ""}</b><p style="margin:6px 0 0">${esc(v.feedback)}</p></div>`;
+    const rows = y.books.map(bid => {
+      const b = C.books[bid], ls = bookLessons(bid), ts = bookTests(bid);
+      const done = ls.filter(l => status(l.id) === "done").length;
+      const checks = ls.map(l => (cache[l.id] || {}).check).filter(c => c && c.done).map(c => c.score / c.total);
+      const avg = checks.length ? Math.round(checks.reduce((x, c) => x + c, 0) / checks.length * 100) + "%" : "–";
+      const tdone = ts.filter(t => (cache[t.id] || {}).submitted).length;
+      const fb = Object.entries(cache).filter(([k, v]) => v.feedback && bookOf(k, v) === bid);
+      return { b, ls, ts, done, avg, tdone, fb };
+    });
+    const otherFb = Object.entries(cache).filter(([k, v]) => v.feedback && k.startsWith("ask-") && !bookOf(k, v));
     app.innerHTML = topbar([["My progress"]]) + `<main><section class="hero ph-paint"><div class="wrap"><div><div class="kicker">${esc(y.name)}</div><h1>My progress</h1>
-      <p class="lead">Every lesson you finish, every quiz score and all your teacher's feedback.</p></div><div class="art">${poster("home", 600, 300).replace('class="bg"', 'style="width:100%;height:100%"')}</div></div></section>
+      <p class="lead">Your progress in each ${esc(y.name)} book: every lesson you finish, every quiz score and all your teacher's feedback.</p></div><div class="art">${poster("home", 600, 300).replace('class="bg"', 'style="width:100%;height:100%"')}</div></div></section>
       <section class="band"><div class="wrap">
-      <div class="stats"><div class="stat"><div class="v">${rows.reduce((a, r) => a + r.done, 0)}</div><div class="k">lessons completed</div></div>
-        <div class="stat"><div class="v">${avg}%</div><div class="k">average checkpoint score</div></div>
-        <div class="stat"><div class="v">${fb.length}</div><div class="k">pieces of teacher feedback</div></div></div>
-      ${rows.map(r => `<div class="chap"><div class="chap-head"><h2 style="margin:0">${esc(r.b.short)}</h2><span class="muted">${r.done}/${r.ls.length} lessons</span></div>
+      <nav class="pg-jump" aria-label="Books">${rows.map(r => `<a href="#pg-${esc(r.b.id)}" data-pgjump="${esc(r.b.id)}"><b>${esc(r.b.short)}</b><span>${r.done}/${r.ls.length} lessons</span><em class="pg-bar"><i style="width:${r.ls.length ? Math.round(r.done / r.ls.length * 100) : 0}%"></i></em></a>`).join("")}</nav>
+      ${rows.map(r => `<section class="pg-book" id="pg-${esc(r.b.id)}">
+        <div class="chap-head"><h2 style="margin:0">${esc(r.b.short)}</h2><span class="muted">${esc(r.b.title)}</span></div>
+        <div class="stats"><div class="stat"><div class="v">${r.done}<small>/${r.ls.length}</small></div><div class="k">lessons completed</div></div>
+          <div class="stat"><div class="v">${r.avg}</div><div class="k">average checkpoint score</div></div>
+          <div class="stat"><div class="v">${r.tdone}<small>/${r.ts.length}</small></div><div class="k">tests submitted</div></div>
+          <div class="stat"><div class="v">${r.fb.length}</div><div class="k">pieces of teacher feedback</div></div></div>
         ${r.ls.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Lesson</th><th>Status</th><th>Checkpoint</th><th>Exam self-mark</th><th>Confidence</th></tr></thead><tbody>
         ${r.ls.map(l => { const x = window.Store.item(l.id); return `<tr><td><a href="#${l.id}">${l.ch}.${l.n} ${esc(l.title)}</a></td><td>${status(l.id) === "done" ? "✓ Done" : status(l.id) === "part" ? "In progress" : "–"}</td>
-          <td>${x.check && x.check.done ? x.check.score + "/" + x.check.total : "–"}</td><td>${x.exam && x.exam.self != null ? x.exam.self + "/" + x.exam.max : "–"}</td><td>${x.conf ? ["Lost", "Unsure", "Getting there", "Confident"][x.conf - 1] : "–"}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="muted">Lessons coming soon.</p>`}</div>`).join("")}
-      ${fb.length ? `<h2>Teacher feedback</h2>${fb.map(([k, v]) => { const L = window.LESSONS[k] || window.TESTS[k]; return `<div class="feedback-box"><b>${esc(L ? L.title : (v.kind === "ask" ? "Your question: " + (v.q || "") : k.startsWith("ko-") ? "Chapter " + k.split("-")[2] + " enquiry essay" : k))}${v.mark ? " · " + esc(v.mark) : ""}</b><p style="margin:6px 0 0">${esc(v.feedback)}</p></div>`; }).join("")}` : ""}
+          <td>${x.check && x.check.done ? x.check.score + "/" + x.check.total : "–"}</td><td>${x.exam && x.exam.self != null ? x.exam.self + "/" + x.exam.max : "–"}</td><td>${x.conf ? ["Lost", "Unsure", "Getting there", "Confident"][x.conf - 1] : "–"}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="muted">Lessons coming soon.</p>`}
+        ${r.fb.length ? `<h3>Teacher feedback on ${esc(r.b.short)}</h3>${r.fb.map(fbBox).join("")}` : ""}
+      </section>`).join("")}
+      ${otherFb.length ? `<h2>Other replies from your teacher</h2>${otherFb.map(fbBox).join("")}` : ""}
       </div></section></main>` + foot();
+    app.onclick = e => { const a = e.target.closest("[data-pgjump]"); if (!a) return; e.preventDefault(); const el = document.getElementById("pg-" + a.dataset.pgjump); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
   }
 
-  window.Views = { assignTitle, assignDone, fmtDue, daysTo, login, home, year, book, lesson, test, progress, ko, rev, topbar, foot, bookLessons, bookTests, status };
+  window.Views = { inYear, assignTitle, assignDone, fmtDue, daysTo, login, home, year, book, lesson, test, progress, ko, rev, topbar, foot, bookLessons, bookTests, status };
 })();
